@@ -1,0 +1,68 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Only report which signing secrets are missing
+        type: boolean
+        default: true
+permissions: { contents: read }
+concurrency: { group: 'release-${{ github.ref }}', cancel-in-progress: false }
+jobs:
+  release:
+    name: Signed APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: write }
+    steps:
+      - name: Check the signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=()
+          for n in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -n "${!n}" ]; then echo "$n is set" | tee -a "$GITHUB_STEP_SUMMARY"; else echo "$n is MISSING" | tee -a "$GITHUB_STEP_SUMMARY"; missing+=("$n"); fi
+          done
+          if [ ${#missing[@]} -gt 0 ]; then echo "::error::Missing repository secrets: ${missing[*]}"; exit 1; fi
+      - name: Releases come from version tags
+        if: ${{ !inputs.check_only && github.ref_type != 'tag' }}
+        run: echo "::error::Run this on a v* tag to publish."; exit 1
+      - uses: actions/checkout@v4
+        if: ${{ !inputs.check_only }}
+      - uses: actions/setup-java@v4
+        if: ${{ !inputs.check_only }}
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        if: ${{ !inputs.check_only }}
+      - name: Build
+        if: ${{ !inputs.check_only }}
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --console=plain :app:assembleRelease
+      - name: Verify and name
+        if: ${{ !inputs.check_only }}
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          [ -f "$apk" ] || { echo "::error::no signed APK was built"; ls android/app/build/outputs/apk/release; exit 1; }
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
+          if grep -q "CN=Android Debug" signature.txt; then echo "::error::signed with a debug key"; exit 1; fi
+          android/check-permissions.sh "$apk"
+          version=$("$tools/aapt2" dump badging "$apk" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME but the app says $version"; exit 1; }
+          mkdir dist; cp "$apk" "dist/openeyes-$version.apk"; cp "$apk" dist/openeyes.apk
+          (cd dist && sha256sum *.apk | tee SHA256SUMS)
+      - name: Publish
+        if: ${{ !inputs.check_only }}
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "OpenEyes ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
