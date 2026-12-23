@@ -2,7 +2,7 @@
 
 **OpenEyes makes mistakes. It does not replace a cane, a guide dog, or orientation and mobility training.** Never rely on it near roads or stairs.
 
-This page describes the current code and the website. The Android file 0.9.0 is older: it still adds up banknotes, names coins and expiry dates, gives distances in meters and says who smiles.
+This page describes the current code and the website. The Android file 0.9.0 is older: it still adds up banknotes, names coins and expiry dates, gives distances in meters, and says whether stairs go up or down, whether a light is on and whether someone smiles. Do not rely on any of these.
 
 - **It misses things.** Glass doors, thin poles, drops in the ground and things above your head are often not seen. Silence does not mean that the way is clear.
 - **Distance is a rough guess.** It says only “very close”, “close by”, “some distance away” or “far away”. This is not measured or checked on any phone, and it is weaker outdoors.

@@ -107,10 +107,10 @@ Doors and stairs stay beta until both of their gates pass.
 
 ## For the deploy step
 
-Not done yet. Both need the owner’s approval of the exact commit.
+Both are done. The owner did them by hand on 23 December 2026, and the live text was compared afterwards.
 
-- **Release page 0.9.0:** replace the whole body with [docs/releases/0.9.0.md](releases/0.9.0.md). It opens with the known problems, in both languages, and says that they replace the description below them.
-- **Repository description:** “Experimental aid for blind and low-vision people: reads text, names one banknote at a time, and describes some of what is around you. Images stay on the device. Hebrew and English, web and Android. Does not replace a cane or a guide dog.”
+- **Release page 0.9.0:** the whole body was replaced. It is the same text as [docs/releases/0.9.0.md](releases/0.9.0.md) at commit `b449447`. It opens with the known problems, in both languages, and says that they replace the description below them.
+- **Repository description:** now “Experimental aid for blind and low-vision people: reads text, names one banknote at a time, and describes some of what is around you. Images stay on the device. Hebrew and English, web and Android. Does not replace a cane or a guide dog.”
 
 ## Can 0.9.1 be published from the containment commit?
 

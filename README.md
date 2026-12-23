@@ -2,6 +2,12 @@
   <a href="https://office212.github.io/openeyes/"><img src="docs/media/hero.png" alt="OpenEyes. Point the phone, hear the world. Two phones: one names a 20 dollar bill, the other reads a Hebrew letter aloud." width="100%"></a>
 </p>
 
+## Project status
+
+- **Looking for maintainers and contributors.** The original maintainer’s time is limited, so replies and merges may be slow. Forks are welcome. Start with the [handoff notes](docs/HANDOFF.md).
+- **Experimental.** No blind or low-vision person has tested it yet. Never rely on it near roads or stairs.
+- **The website is newer than the Android file.** The Android file is still 0.9.0 and still gives answers that were removed from the website: totals of banknotes, names of coins, expiry dates, distances in meters, whether stairs go up or down, whether a light is on, and whether someone smiles. Do not rely on them. See the [release warning](https://github.com/office212/openeyes/releases/tag/v0.9.0) and [what it cannot do](docs/LIMITS.md).
+
 <p align="center">
   <a href="https://office212.github.io/openeyes/app/"><b>Open it in the browser</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/office212/openeyes/releases/latest/download/openeyes.apk"><b>Download for Android</b></a> &nbsp;·&nbsp;
@@ -59,7 +65,7 @@ There is no face recognition here, and there never will be.
 **Android** (8 or newer): [download the app](https://github.com/office212/openeyes/releases/latest/download/openeyes.apk), open the file, and allow the installation if Android asks. Everything is inside. Nothing more is downloaded.
 
 > [!CAUTION]
-> The Android file is still version 0.9.0, made before the changes described on this page. It adds up banknotes, names expiry dates and gives distances in meters, and those answers can be wrong without a warning. Do not rely on them.
+> The Android file is still version 0.9.0, made before the changes described on this page. It still gives the answers listed under [Project status](#project-status), such as totals of banknotes, expiry dates and distances in meters. They can be wrong without a warning. Do not rely on them.
 
 **iPhone, computer, anything else:** open [**office212.github.io/openeyes/app**](https://office212.github.io/openeyes/app/). The first visit downloads about 90 MB, after that it works offline. To keep it on the home screen, choose **Share → Add to Home Screen**.
 
@@ -72,11 +78,17 @@ You do not need to know programming.
 - **It said something wrong?** [Tell us](https://github.com/office212/openeyes/issues/new?template=wrong-description.yml). It takes two minutes.
 - **Blind or low vision?** [Test it](https://github.com/office212/openeyes/issues/new?template=offer-to-test.yml). Nothing teaches us more.
 - **Speak another language?** [Translate it](CONTRIBUTING.md#add-a-language). All the words are in one file.
-- **Write code?** [Start here](CONTRIBUTING.md#for-programmers). There is one brain in [`web/core`](web/core), shared by the website and the native Android app.
+- **Write code?** [Start here](CONTRIBUTING.md#for-programmers). There is one brain in [`web/core`](web/core), shared by the website and the native Android app. What is missing most is in the [handoff notes](docs/HANDOFF.md#known-gaps-most-important-first).
 
 <h2 id="עברית" dir="rtl" align="right">עברית</h2>
 
 <div dir="rtl" align="right">
+
+**מצב הפרויקט**
+
+- **מחפשים מתחזקים ותורמים.** הזמן של מי שהתחיל את הפרויקט מוגבל, ולכן תשובות ומיזוגים עלולים להתעכב. אפשר לפתוח עותק משלכם (fork) ולהמשיך ממנו. כדאי להתחיל מ<a href="docs/HANDOFF.md">מסמך ההעברה</a> (באנגלית).
+- **ניסיוני.** אף אדם עיוור או לקוי ראייה עוד לא בדק אותו. אסור לסמוך עליו ליד כבישים או מדרגות.
+- **האתר חדש יותר מהקובץ לאנדרואיד.** הקובץ הוא עדיין גרסה 0.9.0, והוא עדיין נותן תשובות שהוסרו מהאתר: סכום של כמה שטרות, שמות של מטבעות, תאריכי תפוגה, מרחקים במטרים, אם מדרגות עולות או יורדות, אם האור דולק ואם מישהו מחייך. אסור לסמוך עליהן. הפירוט נמצא ב<a href="https://github.com/office212/openeyes/releases/tag/v0.9.0">אזהרה בדף הגרסה</a> וב<a href="docs/LIMITS.md">רשימת המגבלות</a> (באנגלית).
 
 **מכוונים את הטלפון, ושומעים מה יש סביב.**
 
@@ -88,7 +100,7 @@ OpenEyes הוא כלי עזר ניסיוני לאנשים עיוורים ולק�
 
 <b><a href="https://office212.github.io/openeyes/app/">לפתוח בדפדפן</a></b> · <b><a href="https://github.com/office212/openeyes/releases/latest/download/openeyes.apk">להוריד לאנדרואיד</a></b>
 
-הקובץ לאנדרואיד הוא עדיין גרסה 0.9.0. יש בה יותר טעויות ממה שמתואר כאן: היא מסכמת שטרות, אומרת תאריכי תפוגה ונותנת מרחק במטרים. אסור לסמוך על אף אחד מאלה.
+הקובץ לאנדרואיד הוא עדיין גרסה 0.9.0, שנבנתה לפני השינויים שמתוארים כאן. היא עדיין נותנת את התשובות שרשומות למעלה תחת “מצב הפרויקט”, למשל סכום של כמה שטרות, תאריכי תפוגה ומרחק במטרים. הן עלולות להיות שגויות בלי שום אזהרה. אסור לסמוך עליהן.
 
 נתקלת בטעות? <a href="https://github.com/office212/openeyes/issues/new?template=wrong-description.yml">כדאי לספר לנו</a>, גם בעברית.
 
