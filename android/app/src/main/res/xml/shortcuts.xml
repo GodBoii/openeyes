@@ -1,0 +1,11 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="scene" android:enabled="true" android:icon="@drawable/ic_eye" android:shortcutShortLabel="@string/mode_scene">
+        <intent android:action="org.openeyes.app.MODE" android:targetPackage="org.openeyes.app" android:targetClass="org.openeyes.app.MainActivity"><extra android:name="mode" android:value="scene" /></intent>
+    </shortcut>
+    <shortcut android:shortcutId="text" android:enabled="true" android:icon="@drawable/ic_scan_text" android:shortcutShortLabel="@string/mode_text">
+        <intent android:action="org.openeyes.app.MODE" android:targetPackage="org.openeyes.app" android:targetClass="org.openeyes.app.MainActivity"><extra android:name="mode" android:value="text" /></intent>
+    </shortcut>
+    <shortcut android:shortcutId="money" android:enabled="true" android:icon="@drawable/ic_banknote" android:shortcutShortLabel="@string/mode_money">
+        <intent android:action="org.openeyes.app.MODE" android:targetPackage="org.openeyes.app" android:targetClass="org.openeyes.app.MainActivity"><extra android:name="mode" android:value="money" /></intent>
+    </shortcut>
+</shortcuts>

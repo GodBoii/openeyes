@@ -1,0 +1,737 @@
+{
+ "lang": "en",
+ "name": "English",
+ "dir": "ltr",
+ "speech_tag": "en-US",
+ "things": {
+  "person": {
+   "one": "person",
+   "many": "people"
+  },
+  "door": {
+   "one": "door",
+   "many": "doors"
+  },
+  "stairs": {
+   "one": "stairs",
+   "many": "staircases"
+  },
+  "door_handle": {
+   "one": "door handle",
+   "many": "door handles"
+  },
+  "chair": {
+   "one": "chair",
+   "many": "chairs"
+  },
+  "couch": {
+   "one": "couch",
+   "many": "couches"
+  },
+  "bed": {
+   "one": "bed",
+   "many": "beds"
+  },
+  "table": {
+   "one": "table",
+   "many": "tables"
+  },
+  "cabinet": {
+   "one": "cabinet",
+   "many": "cabinets"
+  },
+  "bench": {
+   "one": "bench",
+   "many": "benches"
+  },
+  "cup": {
+   "one": "cup",
+   "many": "cups"
+  },
+  "wine_glass": {
+   "one": "wine glass",
+   "many": "wine glasses"
+  },
+  "bottle": {
+   "one": "bottle",
+   "many": "bottles"
+  },
+  "bowl": {
+   "one": "bowl",
+   "many": "bowls"
+  },
+  "plate": {
+   "one": "plate",
+   "many": "plates"
+  },
+  "knife": {
+   "one": "knife",
+   "many": "knives"
+  },
+  "fork": {
+   "one": "fork",
+   "many": "forks"
+  },
+  "spoon": {
+   "one": "spoon",
+   "many": "spoons"
+  },
+  "pot": {
+   "one": "pot",
+   "many": "pots"
+  },
+  "kettle": {
+   "one": "kettle",
+   "many": "kettles"
+  },
+  "key": {
+   "one": "key",
+   "many": "keys"
+  },
+  "phone": {
+   "one": "phone",
+   "many": "phones"
+  },
+  "glasses": {
+   "one": "glasses",
+   "many": "pairs of glasses"
+  },
+  "wallet": {
+   "one": "wallet",
+   "many": "wallets"
+  },
+  "bag": {
+   "one": "bag",
+   "many": "bags"
+  },
+  "backpack": {
+   "one": "backpack",
+   "many": "backpacks"
+  },
+  "suitcase": {
+   "one": "suitcase",
+   "many": "suitcases"
+  },
+  "umbrella": {
+   "one": "umbrella",
+   "many": "umbrellas"
+  },
+  "watch": {
+   "one": "watch",
+   "many": "watches"
+  },
+  "clock": {
+   "one": "clock",
+   "many": "clocks"
+  },
+  "remote": {
+   "one": "remote control",
+   "many": "remote controls"
+  },
+  "book": {
+   "one": "book",
+   "many": "books"
+  },
+  "pen": {
+   "one": "pen",
+   "many": "pens"
+  },
+  "scissors": {
+   "one": "scissors",
+   "many": "pairs of scissors"
+  },
+  "laptop": {
+   "one": "laptop",
+   "many": "laptops"
+  },
+  "screen": {
+   "one": "screen",
+   "many": "screens"
+  },
+  "keyboard": {
+   "one": "keyboard",
+   "many": "keyboards"
+  },
+  "mouse": {
+   "one": "computer mouse",
+   "many": "computer mice"
+  },
+  "lamp": {
+   "one": "lamp",
+   "many": "lamps"
+  },
+  "mirror": {
+   "one": "mirror",
+   "many": "mirrors"
+  },
+  "picture": {
+   "one": "picture",
+   "many": "pictures"
+  },
+  "plant": {
+   "one": "plant",
+   "many": "plants"
+  },
+  "pillow": {
+   "one": "pillow",
+   "many": "pillows"
+  },
+  "towel": {
+   "one": "towel",
+   "many": "towels"
+  },
+  "trash": {
+   "one": "trash can",
+   "many": "trash cans"
+  },
+  "box": {
+   "one": "box",
+   "many": "boxes"
+  },
+  "toilet": {
+   "one": "toilet",
+   "many": "toilets"
+  },
+  "sink": {
+   "one": "sink",
+   "many": "sinks"
+  },
+  "faucet": {
+   "one": "faucet",
+   "many": "faucets"
+  },
+  "bathtub": {
+   "one": "bathtub",
+   "many": "bathtubs"
+  },
+  "toothbrush": {
+   "one": "toothbrush",
+   "many": "toothbrushes"
+  },
+  "fridge": {
+   "one": "refrigerator",
+   "many": "refrigerators"
+  },
+  "oven": {
+   "one": "oven",
+   "many": "ovens"
+  },
+  "stove": {
+   "one": "stove",
+   "many": "stoves"
+  },
+  "microwave": {
+   "one": "microwave",
+   "many": "microwaves"
+  },
+  "washer": {
+   "one": "washing machine",
+   "many": "washing machines"
+  },
+  "outlet": {
+   "one": "power outlet",
+   "many": "power outlets"
+  },
+  "fan": {
+   "one": "fan",
+   "many": "fans"
+  },
+  "shoes": {
+   "one": "shoes",
+   "many": "pairs of shoes"
+  },
+  "hat": {
+   "one": "hat",
+   "many": "hats"
+  },
+  "car": {
+   "one": "car",
+   "many": "cars"
+  },
+  "truck": {
+   "one": "truck",
+   "many": "trucks"
+  },
+  "bus": {
+   "one": "bus",
+   "many": "buses"
+  },
+  "motorcycle": {
+   "one": "motorcycle",
+   "many": "motorcycles"
+  },
+  "bicycle": {
+   "one": "bicycle",
+   "many": "bicycles"
+  },
+  "scooter": {
+   "one": "scooter",
+   "many": "scooters"
+  },
+  "train": {
+   "one": "train",
+   "many": "trains"
+  },
+  "traffic_light": {
+   "one": "traffic light",
+   "many": "traffic lights"
+  },
+  "sign": {
+   "one": "sign",
+   "many": "signs"
+  },
+  "cone": {
+   "one": "traffic cone",
+   "many": "traffic cones"
+  },
+  "pole": {
+   "one": "pole",
+   "many": "poles"
+  },
+  "hydrant": {
+   "one": "fire hydrant",
+   "many": "fire hydrants"
+  },
+  "stroller": {
+   "one": "stroller",
+   "many": "strollers"
+  },
+  "wheelchair": {
+   "one": "wheelchair",
+   "many": "wheelchairs"
+  },
+  "ladder": {
+   "one": "ladder",
+   "many": "ladders"
+  },
+  "dog": {
+   "one": "dog",
+   "many": "dogs"
+  },
+  "cat": {
+   "one": "cat",
+   "many": "cats"
+  },
+  "apple": {
+   "one": "apple",
+   "many": "apples"
+  },
+  "banana": {
+   "one": "banana",
+   "many": "bananas"
+  },
+  "orange": {
+   "one": "orange",
+   "many": "oranges"
+  },
+  "bread": {
+   "one": "bread",
+   "many": "loaves of bread"
+  },
+  "window": {
+   "one": "window",
+   "many": "windows"
+  },
+  "wall": {
+   "one": "wall",
+   "many": "walls"
+  },
+  "tree": {
+   "one": "tree",
+   "many": "trees"
+  },
+  "escalator": {
+   "one": "escalator",
+   "many": "escalators"
+  }
+ },
+ "numbers": [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten"
+ ],
+ "where": {
+  "left": "on your left",
+  "slightLeft": "slightly to your left",
+  "ahead": "ahead of you",
+  "slightRight": "slightly to your right",
+  "right": "on your right"
+ },
+ "distance": {
+  "reach": "within arm's reach",
+  "about": [
+   "about one meter",
+   "about two meters",
+   "about three meters",
+   "about four meters",
+   "about five meters"
+  ],
+  "far": "more than five meters away",
+  "veryFar": "far away"
+ },
+ "speech": {
+  "many": "many {things}",
+  "count": "{n} {things}",
+  "item": "{thing} {where}",
+  "unsure": "I think there is {a}{thing} {where}",
+  "unsureMany": "I think there are {thing} {where}",
+  "a": "a ",
+  "an": "an ",
+  "stairsDown": "careful, stairs going down {where}",
+  "stairsUp": "stairs going up {where}",
+  "stairs": "careful, stairs {where}",
+  "unsureStairs": "I think there are stairs {where}",
+  "obstacle": "something very close ahead",
+  "wall": "wall ahead of you",
+  "signSays": "sign {where}: {text}",
+  "nothing": "I don't recognize anything clearly here. Move the phone slowly.",
+  "nothingNew": "Nothing new.",
+  "dark": "It is very dark. I may miss things.",
+  "covered": "The camera seems covered.",
+  "blurry": "The picture is blurry. Hold the phone steady."
+ },
+ "face": {
+  "one": "one person in front of you",
+  "many": "{n} people in front of you",
+  "smiling": "smiling",
+  "allSmiling": "all smiling",
+  "someSmiling": "{n} smiling",
+  "oneSmiling": "one of them smiling",
+  "none": "I don't see a face.",
+  "moveLeft": "move the phone left",
+  "moveRight": "move the phone right"
+ },
+ "text": {
+  "none": "I don't see any text yet. Hold the phone about thirty centimeters above the page.",
+  "hold": "Hold still.",
+  "reading": "Reading.",
+  "unclear": "Part of the text was not clear enough to read.",
+  "maybe": "I am not sure about this line: {text}",
+  "end": "End of text.",
+  "faint": "The print is faint, so some words may be missing. More light helps.",
+    "cutLeft": "The text is cut off on the left. Move the phone left.",
+  "cutRight": "The text is cut off on the right. Move the phone right.",
+  "cutTop": "The text is cut off at the top. Move the phone up.",
+  "cutBottom": "The text is cut off at the bottom. Move the phone down.",
+  "tooSmall": "The text is too small. Move closer."
+ },
+ "money": {
+  "none": "I don't see money. Hold one banknote flat, about twenty centimeters from the camera.",
+  "ILS": {
+   "note": "{v} shekel note",
+   "coin": "{v} shekel coin",
+   "one": "one shekel coin",
+   "half": "half shekel coin",
+   "agorot": "{v} agorot coin",
+   "total": "{v} shekels",
+   "agorotTotal": "{v} agorot",
+   "and": "{a} and {b}"
+  },
+  "USD": {
+   "note": "{v} dollar bill",
+   "one": "one dollar bill",
+   "coin": "{v} cent coin",
+   "quarter": "quarter, twenty five cents",
+   "dime": "dime, ten cents",
+   "nickel": "nickel, five cents",
+   "penny": "penny, one cent",
+   "total": "{v} dollars",
+   "oneTotal": "one dollar",
+   "agorotTotal": "{v} cents",
+   "and": "{a} and {b}"
+  },
+  "unsure": "I think this is a {m}. Please check again.",
+  "sum": "Total: {v}.",
+  "several": "{n} times {m}",
+  "coinNote": "I am less sure about coins."
+ },
+ "color": {
+  "names": {
+   "black": "black",
+   "white": "white",
+   "gray": "gray", "whitegray": "white or light gray",
+   "red": "red",
+   "orange": "orange",
+   "brown": "brown",
+   "beige": "beige",
+   "yellow": "yellow",
+   "olive": "olive green",
+   "green": "green",
+   "turquoise": "turquoise",
+   "blue": "blue",
+   "navy": "navy blue",
+   "lightblue": "light blue",
+   "purple": "purple",
+   "pink": "pink",
+   "burgundy": "burgundy"
+  },
+  "light": "light {c}",
+  "dark": "dark {c}",
+  "mostly": "mostly {a}, with {b}",
+  "two": "{a} and {b}",
+  "many": "many colors, mostly {a}",
+  "lowLight": "The light is low, so the color may be wrong."
+ },
+ "light": {
+  "levels": [
+   "Dark. The light is probably off.",
+   "Dim light.",
+   "Normal light. The light is on.",
+   "Bright light.",
+   "Very bright light."
+  ],
+  "brighter": "Brighter this way.",
+  "sourceLeft": "The light comes from the left.",
+  "sourceRight": "The light comes from the right.",
+  "percent": "{n} percent"
+ },
+ "product": {
+  "none": "I can't read the package yet. Turn it slowly, about twenty centimeters from the camera.",
+  "name": "This looks like: {text}",
+  "weight": "Amount: {text}",
+  "expiry": "Expires {date}",
+  "expiryUnsure": "I think it expires {date}. Please have someone check.",
+  "expired": "That date has passed.",
+  "today": "That is today.",
+  "days": "In {n} days.",
+  "tomorrow": "That is tomorrow.",
+  "production": "Production date {date}",
+  "noExpiry": "I have not found an expiry date yet. Turn the package.",
+  "monthYear": "{month} {year}",
+  "dayMonthYear": "{month} {day}, {year}",
+  "units": {
+   "g": "grams",
+   "kg": "kilograms",
+   "ml": "milliliters",
+   "l": "liters",
+   "oz": "ounces",
+   "lb": "pounds"
+  },
+  "oneUnit": {
+   "g": "one gram",
+   "kg": "one kilogram",
+   "ml": "one milliliter",
+   "l": "one liter",
+   "oz": "one ounce",
+   "lb": "one pound"
+  }
+ },
+ "months": [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December"
+ ],
+ "find": {
+  "start": "Looking for {thing}. Move the phone slowly from side to side.",
+  "searching": "I don't see {a}{thing} yet. Keep moving slowly.",
+  "found": "{thing} found, {where}",
+  "maybe": "I think I see {a}{thing} {where}",
+  "turnLeft": "turn left",
+  "turnRight": "turn right",
+  "up": "higher",
+  "down": "lower",
+  "straight": "straight ahead",
+  "reach": "{thing} right in front of you, within reach",
+  "lost": "I lost the {thing}. Turn back slowly.",
+  "choose": "What are you looking for?",
+  "unknown": "I can't look for that yet. Try door, chair, cup or keys."
+ },
+ "voice": {
+  "commands": {
+   "scene": [
+    "describe",
+    "around",
+    "scene",
+    "what do you see",
+    "look"
+   ],
+   "text": [
+    "read",
+    "text"
+   ],
+   "money": [
+    "money",
+    "cash",
+    "bill",
+    "coin",
+    "banknote"
+   ],
+   "color": [
+    "color",
+    "colour"
+   ],
+   "product": [
+    "product",
+    "package",
+    "expiry",
+    "expire",
+    "label"
+   ],
+   "light": [
+    "light",
+    "brightness"
+   ],
+   "face": [
+    "face",
+    "person",
+    "people",
+    "who"
+   ],
+   "stop": [
+    "stop",
+    "quiet",
+    "silence",
+    "pause"
+   ],
+   "repeat": [
+    "repeat",
+    "again"
+   ],
+   "help": [
+    "help",
+    "tutorial"
+   ]
+  },
+  "find": [
+   "find",
+   "where is",
+   "where's",
+   "look for",
+   "search"
+  ],
+  "aliases": {
+   "key": [
+    "keys",
+    "key"
+   ],
+   "phone": [
+    "phone",
+    "cell"
+   ],
+   "couch": [
+    "sofa",
+    "couch"
+   ],
+   "trash": [
+    "trash",
+    "garbage",
+    "bin"
+   ],
+   "fridge": [
+    "fridge",
+    "refrigerator"
+   ],
+   "cup": [
+    "cup",
+    "mug",
+    "glass"
+   ],
+   "stairs": [
+    "stairs",
+    "steps"
+   ]
+  },
+  "listening": "Listening.",
+  "notUnderstood": "I didn't understand. You can say: describe, read, money, find door.",
+  "unavailable": "Voice control is not available privately on this device, so it stays off."
+ },
+ "modes": {
+  "scene": "Around me",
+  "text": "Read text",
+  "money": "Money",
+  "find": "Find",
+  "product": "Product",
+  "color": "Color",
+  "light": "Light",
+  "face": "People"
+ },
+ "modeHints": {
+  "scene": "Describes people, doors, stairs and objects",
+  "text": "Reads signs, letters and menus aloud",
+  "money": "Recognizes banknotes and coins",
+  "find": "Guides you to a thing",
+  "product": "Reads name, amount and expiry date",
+  "color": "Says the color in the middle of the picture",
+  "light": "Tells how bright it is, with a tone",
+  "face": "Says if someone is in front of you, never who"
+ },
+ "tutorial": [
+  "Welcome to OpenEyes. Point the back camera away from you, and I will say what is there.",
+  "The big buttons at the bottom choose what I do: around me, read text, money, find, product, color, light and people.",
+  "The large area in the middle repeats the last thing I said. Press it any time.",
+  "Everything stays on your phone. Pictures are never sent anywhere.",
+  "Important: OpenEyes helps you get oriented. It makes mistakes. It does not replace a cane, a guide dog, or care near roads.",
+  "You can hear this again from the settings."
+ ],
+ "ui": {
+  "app": "OpenEyes",
+  "language": "Language",
+  "chooseLanguage": "Choose your language",
+  "start": "Start",
+  "settings": "Settings",
+  "close": "Close",
+  "back": "Back",
+  "repeat": "Repeat last message",
+  "pause": "Pause",
+  "resume": "Resume",
+  "tutorial": "Play the tutorial",
+  "skip": "Skip",
+  "theme": "Theme",
+  "themeAuto": "Same as device",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "largeText": "Large text",
+  "speed": "Speech speed",
+  "slower": "Slower",
+  "faster": "Faster",
+  "vibration": "Vibration",
+  "voice": "Voice control",
+  "voiceButton": "Speak a command",
+  "buttons": "Volume buttons as shortcuts",
+  "buttonsHint": "Volume up repeats the last message. Volume down changes the mode.",
+  "camera": "Camera",
+  "cameraNeeded": "OpenEyes needs the camera to see for you. Pictures never leave this device.",
+  "allowCamera": "Allow camera",
+  "cameraDenied": "The camera is blocked. Open the settings and allow the camera for OpenEyes.",
+  "openSettings": "Open settings",
+  "loading": "Getting ready",
+  "loadingFirst": "Downloading once, then it works without internet: {p} percent.",
+  "ready": "Ready.",
+  "paused": "Paused.",
+  "error": "Something went wrong. Trying again.",
+  "privacy": "Images never leave this device. No account, no tracking.",
+  "torch": "Flashlight",
+  "torchOn": "Flashlight on.",
+  "torchOff": "Flashlight off.",
+  "about": "About",
+  "safety": "OpenEyes helps you get oriented. It does not replace a cane, a guide dog, or care near roads.",
+  "noVoice": "This device has no {lang} voice installed. Install one in the device speech settings, or use your screen reader.",
+  "installVoice": "Install a voice",
+  "version": "Version {v}",
+  "free": "Free and open source, forever.",
+  "photo": "Use a photo instead",
+  "selected": "selected",
+  "lastMessage": "Last message",
+  "flip": "Switch camera",
+  "offline": "Works offline now.",
+  "on": "on",
+  "off": "off"
+ }
+}

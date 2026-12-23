@@ -1,0 +1,28 @@
+name: Language request
+description: Ask for a language, or offer to translate one.
+title: "Language: "
+labels: ["language"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Which language?
+    validations:
+      required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: Can you help translate?
+      options:
+        - Yes, I can translate
+        - I can check a translation by ear
+        - No, I am only asking
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything we should know?
+      description: Gender, number forms, or how directions are usually said.
+    validations:
+      required: false

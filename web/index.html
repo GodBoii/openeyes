@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OpenEyes: point your phone, hear what is there</title>
+<meta name="description" content="Free eyes for blind and low-vision people. The phone camera describes people, doors, stairs, signs, letters and money aloud, in Hebrew and English. Everything stays on the device.">
+<meta name="theme-color" content="#0B1220">
+<meta property="og:title" content="OpenEyes: point your phone, hear what is there">
+<meta property="og:description" content="Free, open source and private. In Hebrew and English.">
+<meta property="og:image" content="https://office212.github.io/openeyes/assets/hero.jpg">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" href="assets/fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<a class="skip" href="#main" data-l="skip">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="44" height="44"><span>OpenEyes</span></a>
+  <button id="lang" class="ghost" lang="he"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lang"/></svg><span>עברית</span></button>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="say">
+      <h1 data-l="h1">Point your phone. Hear what is there.</h1>
+      <p class="lead" data-l="lead">OpenEyes describes the world aloud for blind and low-vision people: people, doors, stairs, signs, letters and money. It works on the phone itself, in Hebrew and English, and it is free forever.</p>
+      <div class="cta">
+        <a class="btn" href="app/"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#eye"/></svg><span data-l="open">Open in the browser</span></a>
+        <a class="btn alt" id="apk" href="https://github.com/office212/openeyes/releases/latest/download/openeyes.apk"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><span data-l="apk">Download for Android</span></a>
+      </div>
+    </div>
+    <div class="scene">
+      <img src="assets/demo/room.jpg" width="768" height="1024" data-la="roomAlt" alt="A room with a door on the left, an open doorway on the right and a red chair.">
+      <p class="bubble" data-l="bubble">Chair slightly to your right, about four meters.</p>
+    </div>
+  </section>
+
+  <section class="demo" id="demo" aria-labelledby="dh">
+    <h2 id="dh" data-l="demoH">Try it here, now</h2>
+    <p data-l="demoP">Choose a picture. The same models that run in the app will look at it in this browser and say what they see.</p>
+    <div class="picks" role="group" aria-labelledby="dh" id="picks"></div>
+    <div class="stage">
+      <div class="shot"><img id="shot" src="assets/demo/room.jpg" alt=""></div>
+      <div class="out"><p id="status" class="status" role="status"></p><p id="heard" class="heard" aria-live="polite" data-l="heard0">The answer will appear here, and be spoken.</p>
+        <a class="link" href="app/"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#camera"/></svg><span data-l="live">Use your own camera</span></a></div>
+    </div>
+  </section>
+
+  <section class="can" aria-labelledby="ch">
+    <h2 id="ch" data-l="canH">What you will hear</h2>
+    <dl id="can"></dl>
+  </section>
+
+  <section class="vow" aria-labelledby="ph">
+    <h2 id="ph" data-l="privH">Your pictures never leave your phone.</h2>
+    <p data-l="privP">There is no account, no cloud and no tracking. The Android app does not even ask for internet permission, so it could not send a picture if it wanted to. The web version works offline after the first visit.</p>
+  </section>
+
+  <section class="care" aria-labelledby="sh">
+    <h2 id="sh" data-l="safeH">What it cannot do</h2>
+    <p data-l="safeP">OpenEyes helps you get oriented, and it makes mistakes. It does not replace a cane, a guide dog, or care near roads. When it is not sure, it says “I think”.</p>
+  </section>
+
+  <section class="get" aria-labelledby="gh">
+    <h2 id="gh" data-l="getH">Get it</h2>
+    <div class="ways">
+      <div><h3 data-l="andH">Android</h3><ol data-ll="andL"></ol><a class="btn" id="apk2" href="https://github.com/office212/openeyes/releases/latest/download/openeyes.apk"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><span data-l="apk">Download for Android</span></a></div>
+      <div><h3 data-l="iosH">iPhone, computer, anything else</h3><ol data-ll="iosL"></ol><a class="btn" href="app/"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#eye"/></svg><span data-l="open">Open in the browser</span></a></div>
+    </div>
+  </section>
+
+  <section class="join" aria-labelledby="jh">
+    <h2 id="jh" data-l="joinH">Made by people who show up</h2>
+    <p data-l="joinP">OpenEyes is a community project under the MIT license. You do not need to write code to help.</p>
+    <ul>
+      <li><a href="https://github.com/office212/openeyes/issues/new?template=wrong-description.yml" data-l="j1">Tell us about a wrong description</a></li>
+      <li><a href="https://github.com/office212/openeyes/blob/main/CONTRIBUTING.md#add-a-language" data-l="j2">Add your language</a></li>
+      <li><a href="https://github.com/office212/openeyes/issues/new?template=offer-to-test.yml" data-l="j3">Test it with a blind or low-vision friend</a></li>
+      <li><a href="https://github.com/office212/openeyes" data-l="j4">See the source code</a></li>
+    </ul>
+  </section>
+</main>
+<footer><p data-l="foot">Free and open source, forever.</p><p><a href="https://github.com/office212/openeyes/blob/main/docs/CREDITS.md" data-l="credits">Photo and model credits</a></p></footer>
+<script type="module" src="landing.js"></script>
+</body></html>

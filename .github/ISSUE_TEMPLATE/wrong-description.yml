@@ -1,0 +1,65 @@
+name: Wrong description
+description: OpenEyes said something wrong, or missed something important.
+title: "Wrong description: "
+labels: ["wrong description"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Every report like this makes OpenEyes better. Hebrew is welcome. אפשר לכתוב בעברית.
+  - type: textarea
+    id: said
+    attributes:
+      label: What did it say?
+      description: As close as you remember.
+    validations:
+      required: true
+  - type: textarea
+    id: truth
+    attributes:
+      label: What was really there?
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Which mode were you using?
+      options:
+        - Around me
+        - Read text
+        - Money
+        - Find
+        - Product
+        - Color
+        - Light
+        - People
+        - I don't know
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: Which version?
+      options:
+        - Android app
+        - Web on iPhone or iPad
+        - Web on Android
+        - Web on a computer
+    validations:
+      required: true
+  - type: dropdown
+    id: danger
+    attributes:
+      label: Could this mistake have hurt someone?
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: A picture, only if you want to
+      description: This page is public. Please do not attach pictures of people, addresses or private letters.
+    validations:
+      required: false

@@ -1,0 +1,21 @@
+{
+  "name": "openeyes",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Development tools only. The website in web/ needs no build step.",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "test": "node --test tests/unit/core.test.mjs",
+    "test:images": "node tests/images.mjs",
+    "test:web": "playwright test -c tests/web"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
+    "js-yaml": "^5.6.1",
+    "onnxruntime-node": "^1.31.1",
+    "sharp": "^0.35.6"
+  }
+}

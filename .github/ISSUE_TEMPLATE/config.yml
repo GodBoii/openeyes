@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Try OpenEyes in your browser
+    url: https://office212.github.io/openeyes/
+    about: Nothing to install.

@@ -1,0 +1,37 @@
+{
+ "depth": {
+  "file": "depth.onnx",
+  "bytes": 25905047,
+  "sha": "010ce3e850ae5793"
+ },
+ "expression": {
+  "file": "expression.onnx",
+  "bytes": 2432016,
+  "sha": "e1c2a2f195d16f2d"
+ },
+ "faces": {
+  "file": "faces.onnx",
+  "bytes": 136520,
+  "sha": "db6d8b506e61dd32"
+ },
+ "objects": {
+  "file": "objects.onnx",
+  "bytes": 11299711,
+  "sha": "526971f72cf2fd24"
+ },
+ "seg": {
+  "file": "seg.onnx",
+  "bytes": 9777120,
+  "sha": "dd8e310c9376389f"
+ },
+ "text_det": {
+  "file": "text_det.onnx",
+  "bytes": 2490890,
+  "sha": "c4e220aa3c22de58"
+ },
+ "text_rec": {
+  "file": "text_rec.onnx",
+  "bytes": 19812603,
+  "sha": "9dbebadb481dce68"
+ }
+}
