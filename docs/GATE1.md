@@ -9,7 +9,7 @@ Decisions from 23 December 2026, approved by the project owner with amendments. 
 3. **Removed:** totals and note lists, coin names, expiry dates, meters and steps, stairs up or down, “the light is on” and “the light is probably off”, smiles together with their model, “find my keys”, and the claim “100 % right when certain”.
 4. **Expiry is switched off, not weakened to reading dates.** Someone who hears one date in product mode takes it as the expiry date. Read text says the date together with the words printed around it.
 5. **Dollars follow the same one-note rules as shekels.** They are not proven, and are evaluated separately.
-6. **The entry label is said once per entry, first and to the end.** Only the user can cut it off. Pressing the same mode again is not a new entry: it asks for an answer now. A late answer of the last mode is dropped. An ordinary answer waits for the label. A danger must not: see the Wave 2 acceptance list.
+6. **The entry label is said once per entry, first and to the end.** Only the user can cut it off. Pressing the same mode again is not a new entry: it asks for an answer now. A late answer of the last mode is dropped. An ordinary answer waits for the label. A near danger does not: it cuts off a label or a status line at once, and nothing from before it comes back.
 7. No abstention limit may be weakened, and no public claim made stronger, without the owner.
 
 ## When one note may be named
@@ -28,10 +28,13 @@ Decisions from 23 December 2026, approved by the project owner with amendments. 
 | Doubts are lost on a second page of text | “Never exceed 8 tablets” can be read without a warning | First task of framing-speech-builder |
 | Android may use an online voice | `Senses.kt` picks an offline voice only if one is installed | privacy-release-builder |
 | On Android, TalkBack may cut an entry label when the phone has no voice for the language | The app then speaks through TalkBack, and protects the label only in its own voice | Wave 2 acceptance list, accessibility-evidence-builder |
-| A danger waits behind an entry label or a status line | The engine marks a near danger as urgent, but the voices let nothing cut a label, not even that | Wave 2 acceptance list |
+| Dangers are looked for only in “Around me” | The other modes do not run the scene models | A decision for the owner. The app must not suggest otherwise |
+| No test picture shows a near danger | The interruption is tested with events that a test sends, in the engine, on the web and on Android | evaluation-builder: near stairs and vehicles, with the stairs gate |
 | The first click on the demo can be lost, and a failed model download is silent | The page reloads once after the first visit | Blocks announcing the link. First task of accessibility-evidence-builder |
 | The Android file 0.9.0 keeps all old behavior | Released before containment | 0.9.1 |
 | No blind person and no real phone has tested it | | People are needed |
+
+**Closed:** the first containment commit, `9c1a3bc`, made near dangers wait behind the entry label. Before it they interrupted. They do again.
 
 **Closed:** a pull request from a fork whose branch is called `main` could have been published as the website. Commit `ec5e0ec` allows publishing only after a passed push to `main` in this repository, or a manual start on `main`.
 
@@ -93,7 +96,7 @@ Doors and stairs stay beta until both of their gates pass.
 
 **Wave 2 acceptance list**
 
-- A danger interrupts an entry label and a status line, on the web and on Android. Nothing else may, except the user. The engine already marks near dangers as urgent (`web/core/narrator.js`). accessibility-evidence-builder makes both voices obey it. `Senses.kt` belongs to privacy-release-builder, so changes there go through the orchestrator.
+- A near danger still interrupts an entry label and a status line, on the web and on Android. Nothing else does, except the user. The tests for it stay green, and it is heard on a real phone, also with TalkBack.
 - With TalkBack on and no voice for the chosen language, the entry label is heard whole, in Hebrew and in English. Checked by a test where possible, and by a person on a real phone.
 
 **New words during Wave 2.** Builders do not edit `web/core/i18n`. A builder stops and sends the orchestrator the key, the English and Hebrew text, and the situation in which it is said. The orchestrator adds it in one commit on the integration branch. The builder merges that commit and goes on.

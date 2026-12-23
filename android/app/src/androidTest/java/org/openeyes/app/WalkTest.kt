@@ -126,6 +126,25 @@ class WalkTest {
         File(out, "entries.txt").writeText(log.toString())
     }
 
+    /** On the device's own voice: a near danger cuts off the label that is being said, an ordinary answer waits, and the user can always move on. */
+    @Test fun aNearDangerInterruptsTheLabel() {
+        val log = StringBuilder(); StillSource.picture = "images/room.jpg"
+        for (lang in listOf("en", "he")) {
+            act.close(); inst.runOnMainSync { a.choose("scene"); a.language(lang); a.prefs.safetySaid = true }; act = ActivityScenario.launch(MainActivity::class.java); waitSaid("scene")
+            val s = a.s; val label = s.t("modeStart.scene"); val old = if (lang == "he") "תשובה ישנה." else "Old answer."; val danger = if (lang == "he") "זהירות, מדרגות לפניך, קרוב." else "Careful, stairs ahead of you, close by."
+            fun event(text: String, urgent: Boolean = false) = a.event(JSONObject().put("type", "say").put("text", text).put("urgent", urgent).put("mode", "scene"))
+            // One block on the main thread: the engine cannot answer in between.
+            fun step(name: String, f: () -> Unit) { inst.runOnMainSync { a.choose("color"); a.voiced.clear(); f() }; val v = a.voiced.toList(); val line = "$lang | $name | sent: ${v.joinToString(" ¦ ")} | cut off: ${a.cutByDanger.joinToString(" ¦ ")} | voice for the language: ${!a.voiceMissing}"; log.append(line + "\n"); Log.i("OpenEyesTest", "DANGER $line") }
+            step("label, ordinary answer") { a.choose("scene"); event(old); assertTrue("the answer waits", a.labelling); assertEquals(listOf(label, old), a.voiced.toList()) }
+            step("label, answer waiting, danger") { a.choose("scene"); event(old); event(danger, true); assertEquals(listOf(label, old), a.cutByDanger); assertTrue(!a.labelling); assertEquals(danger, a.voiced.last()) }
+            SystemClock.sleep(3000); assertTrue("neither comes back: ${a.voiced}", label !in a.voiced.dropWhile { it != danger } && old !in a.voiced.dropWhile { it != danger })
+            step("status line, danger") { a.choose("scene"); a.hush(); a.say(s.t("ui.loading")); event(danger, true); assertEquals(listOf(s.t("ui.loading")), a.cutByDanger) }
+            step("the user moves on during a danger") { a.choose("scene"); event(danger, true); a.choose("money"); assertTrue(a.labelling); assertEquals(s.t("modeStart.money"), a.voiced.last()) }
+            step("the user presses pause during a label") { a.choose("scene"); a.togglePause(); assertTrue(!a.labelling); assertEquals(s.t("ui.paused"), a.voiced.last()) }; inst.runOnMainSync { a.togglePause() }
+        }
+        File(out, "danger.txt").writeText(log.toString())
+    }
+
     /** Same pictures, same words as the unit tests and the website, this time on Android itself. */
     @Test fun sharedPicturesOnTheDevice() {
         val list = runCatching { inst.context.assets.open("testdata/expected.json").use { it.readBytes().decodeToString() } }.getOrNull() ?: return

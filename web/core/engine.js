@@ -42,6 +42,7 @@ export class Engine {
   }
   /** User asked "now": forget what was said and answer at once. */
   again() { const m = this.mode, t = this.target; this.setMode(m, t); this.forced = true; }
+  /** urgent is only for a near danger: it cuts off everything, also the name and warning of a mode. */
   say(text, o = {}) { text = this.speakable(text); if (text) this.host.emit({ type: 'say', text, urgent: !!o.urgent, add: !!o.add, mode: this.mode }); }
 
   /** Symbols a voice would skip or mangle. */
@@ -128,7 +129,7 @@ export class Engine {
       c = decodeObjects(z).filter((o) => o.key === this.target).map((o) => { const b = o.box.map((v) => 0.25 + v * k); return { ...o, box: b, x: (b[0] + b[2]) / 2, area: (b[2] - b[0]) * (b[3] - b[1]), dist: null }; });
     }
     const r = this.finder.update(c, now, ctx.speaking); this.boxes(c);
-    this.host.emit({ type: 'haptic', level: r.haptic }); if (r.say) this.say(r.say, { urgent: true });
+    this.host.emit({ type: 'haptic', level: r.haptic }); if (r.say) this.say(r.say);
     return 60;
   }
 

@@ -67,10 +67,39 @@ test('an entry label is said to the end, and only the newest answer waits behind
   const said = [], cut = []; let now = null; globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   globalThis.window = { speechSynthesis: { getVoices: () => [{ lang: 'en-US', localService: true, name: 'v' }], speak(u) { now = u; said.push(u.text); }, cancel() { if (now) cut.push(now.text); now = null; }, resume() {} } };
   const done = () => { const u = now; now = null; u.onend(); }, s = new Speaker({ live: {} }); s.pick(); // no waiting for a missing voice
-  s.say('Read text. I can misread numbers and names.', { label: true }); s.say('Getting ready', { add: true }); s.say('Old answer.'); s.say('New answer.', { urgent: true });
+  s.say('Read text. I can misread numbers and names.', { label: true }); s.say('Getting ready', { add: true }); s.say('Old answer.'); s.say('New answer.');
   assert.deepEqual(cut, []); while (now) done(); assert.deepEqual(said, ['Read text.', 'I can misread numbers and names.', 'New answer.']);
   s.say('One.'); s.say('Two.'); assert.deepEqual(cut, ['One.'], 'afterwards a new answer replaces an old one, as before'); done();
   s.say('Money. Show one note at a time.', { label: true }); s.stop(); assert.deepEqual([cut.at(-1), s.labelling], ['Money.', false], 'the user can always stop it'); delete globalThis.window;
+});
+test('a near danger cuts off a label or a status line at once, and nothing from before comes back', () => {
+  const DANGER = { en: 'Careful, stairs ahead of you, close by.', he: 'זהירות, מדרגות לפניך, קרוב.' };
+  for (const [c, L] of [['en', en], ['he', he]]) for (const own of [true, false]) { // with a voice, and through the screen reader
+    let now = null; const said = [], cut = [], timers = new Map(); let n = 0; const real = [globalThis.setTimeout, globalThis.clearTimeout];
+    globalThis.setTimeout = (f) => { timers.set(++n, f); return n; }; globalThis.clearTimeout = (k) => timers.delete(k); const flush = () => { const t = [...timers]; timers.clear(); for (const [, f] of t) f(); };
+    globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+    globalThis.window = { speechSynthesis: { getVoices: () => (own ? [{ lang: c, localService: true, name: 'v' }] : []), speak(u) { now = u; said.push(u.text); }, cancel() { if (now) cut.push(now.text); now = null; }, resume() {} } };
+    const live = { set textContent(t) { if (t) said.push(t); } }, s = new Speaker({ live }); s.tag = c; s.pick(); assert.equal(!!s.voice, own);
+    const label = L.t('modeStart.scene'), D = phraseFact(L, thing('stairs', 0.5, 1.2)) + '.'; assert.equal(D, DANGER[c]);
+    s.say(label, { label: true }); s.say(L.t('ui.loading'), { add: true }); s.say('Old answer.'); assert.ok(s.labelling, 'an ordinary answer waits');
+    s.say(D, { urgent: true }); assert.equal(s.labelling, false); assert.equal(s.queue.length, 0); assert.equal(own ? s.current.text : s.current, D); if (own) assert.equal(cut.length, 1, 'the label was cut');
+    s.say('Sign.', { add: true }); for (let i = 0; i < 12; i++) { if (own && now) { const u = now; now = null; u.onend(); } else flush(); }
+    assert.deepEqual(said, own ? [split(label)[0], D, 'Sign.'] : [D, 'Sign.'], 'nothing from before the danger');
+    said.length = 0; s.say(L.t('ui.loading')); s.say('Old answer.', { add: true }); s.say(D, { urgent: true }); if (own) assert.deepEqual(said, [L.t('ui.loading'), D], 'a status line is cut too');
+    s.stop(); s.say(L.t('modeStart.money'), { label: true }); assert.ok(s.labelling, 'the user can still move on, also from a danger'); s.stop(); assert.equal(s.speaking, false);
+    [globalThis.setTimeout, globalThis.clearTimeout] = real; delete globalThis.window;
+  }
+});
+test('only a near danger is urgent, and it is said first', async () => {
+  for (const L of [en, he]) {
+    const D = phraseFact(L, thing('stairs', 0.5, 1.2)), many = [thing('person', 0.1, 1), thing('door', 0.3, 1), thing('chair', 0.5, 1), thing('table', 0.9, 1), thing('stairs', 0.5, 1.2)];
+    let r = new Narrator(L).next(many, 0, { speaking: true }); assert.ok(r.urgent); assert.ok(r.text.startsWith(D), r.text);
+    r = new Narrator(L).next(many, 0, { force: true }); assert.ok(r.text.startsWith(D), r.text);
+    assert.ok(!new Narrator(L).next([thing('stairs', 0.5, 6), thing('chair', 0.5, 1)], 0).urgent, 'far stairs are not urgent'); assert.equal(new Narrator(L).next([thing('chair', 0.5, 1)], 0, { speaking: true }), null);
+    const said = [], e = new Engine({ pixels: async () => new Float32Array(576).fill(120).map((v, i) => v + i % 40), emit: (x) => { if (x.type === 'say') said.push(x); } }, L), box = [0.4, 0.3, 0.6, 0.8], ctx = { frame: { w: 100, h: 100 }, speaking: true };
+    e.perceive = async () => [{ ...thing('stairs', 0.5, 1.2), box }]; e.setMode('scene'); await e.tick(1000, ctx); assert.deepEqual(said.map((x) => [x.text.startsWith(D), x.urgent, x.mode]), [[true, true, 'scene']]);
+    said.length = 0; e.perceive = async () => [{ ...thing('chair', 0.5, 1.2), box }]; e.setMode('find', 'chair'); for (let i = 2; i < 8; i++) await e.tick(i * 1000, { ...ctx, speaking: false }); assert.ok(said.length >= 2); assert.ok(said.every((x) => !x.urgent), 'something found is an ordinary answer');
+  }
 });
 test('dangerous extra words are forbidden for every test picture', () => {
   const { cases } = JSON.parse(readFileSync(new URL('../../testdata/expected.json', import.meta.url))), need = {

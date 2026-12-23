@@ -63,4 +63,25 @@ class EntryTest {
         sp.stop(); sp.say("Label two.", label = true); assertEquals(TextToSpeech.QUEUE_FLUSH, voice.queueMode); sp.say("Answer two."); assertEquals("the label is not cut off", TextToSpeech.QUEUE_ADD, voice.queueMode)
         sp.stop(); sp.say("Plain."); assertEquals("after a press everything is as before", TextToSpeech.QUEUE_FLUSH, voice.queueMode); assertTrue(sp.speaking)
     }
+
+    /** Events take the same way as those of the engine. The phone's voice drops everything before a QUEUE_FLUSH. */
+    @Test fun aNearDangerInterruptsTheLabel() {
+        for (lang in listOf("en", "he")) for (ready in listOf(true, false)) {
+            App.frames = { NoCamera() }; val a = Assistant(RuntimeEnvironment.getApplication(), warmUp = false); a.language(lang); a.prefs.safetySaid = true
+            val voice = shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance())
+            fun init() = voice.onInitListener.onInit(TextToSpeech.SUCCESS)
+            if (ready) init()
+            val s = a.s; val label = s.t("modeStart.scene"); val old = if (lang == "he") "תשובה ישנה." else "Old answer."; val danger = if (lang == "he") "זהירות, מדרגות לפניך, קרוב." else "Careful, stairs ahead of you, close by."
+            fun event(text: String, urgent: Boolean = false, add: Boolean = false, mode: String = "scene") = a.event(org.json.JSONObject().put("type", "say").put("text", text).put("urgent", urgent).put("add", add).put("mode", mode))
+            fun show(name: String) = println("DANGER $lang${if (ready) "" else ", voice still starting"} | $name | sent: ${a.voiced.joinToString(" ¦ ")} | cut off: ${a.cutByDanger.joinToString(" ¦ ")}")
+            a.start(owner, null); assertTrue(a.labelling); event(old); assertTrue("an ordinary answer waits", a.labelling); if (ready) assertEquals(TextToSpeech.QUEUE_ADD, voice.queueMode)
+            event(danger, urgent = true); show("label, answer waiting, danger"); assertEquals(listOf(label, old), a.cutByDanger); assertEquals(false, a.labelling)
+            if (!ready) { init(); assertEquals("only the danger is left", listOf(danger), voice.spokenTextList.toList()); a.stop(); continue }
+            assertEquals(TextToSpeech.QUEUE_FLUSH, voice.queueMode); assertEquals(listOf(label, old, danger), voice.spokenTextList.toList())
+            event("Sign.", add = true); assertEquals("a later addition waits for the danger", TextToSpeech.QUEUE_ADD, voice.queueMode)
+            a.voiced.clear(); a.say(s.t("ui.loading")); event(danger, urgent = true); show("status line, danger"); assertEquals(TextToSpeech.QUEUE_FLUSH, voice.queueMode); assertTrue(s.t("ui.loading") in a.cutByDanger)
+            a.voiced.clear(); event(danger, urgent = true); a.choose("money"); show("the user moves on during a danger"); assertEquals(s.t("modeStart.money"), voice.lastSpokenText); assertEquals(TextToSpeech.QUEUE_FLUSH, voice.queueMode); assertTrue(a.labelling)
+            event(danger, urgent = true); assertEquals("a late danger of the old mode is dropped", s.t("modeStart.money"), voice.lastSpokenText); a.voiced.clear(); a.togglePause(); show("the user presses pause during a label"); assertEquals("the user can stop it", false, a.labelling); assertEquals(s.t("ui.paused"), voice.lastSpokenText); a.stop()
+        }
+    }
 }

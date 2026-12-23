@@ -91,6 +91,8 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
     val said = CopyOnWriteArrayList<Said>()
     /** The last things sent to the voice, labels and buttons included; read by tests and never stored. */
     val voiced = CopyOnWriteArrayList<String>()
+    internal val labelling get() = speaker.labelling
+    internal val cutByDanger get() = speaker.cut
     /** Modes in which a look failed; tests expect none. */
     val failures = CopyOnWriteArrayList<String>()
     private var failedAt = -10_000L
@@ -150,13 +152,13 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
         if (torch) torch = false
     }
 
-    private fun event(e: JSONObject) {
+    internal fun event(e: JSONObject) {
         when (e.getString("type")) {
             "say" -> {
                 if (paused || away || !running || e.optString("mode", mode) != mode) return // a late answer of the last mode must not sound like an answer of this one
                 fresh = false; val text = e.getString("text"); val now = SystemClock.elapsedRealtime()
                 if (firstDescriptionMs < 0) { firstDescriptionMs = now - started; Log.i(TAG, "first description after $firstDescriptionMs ms") }
-                aloud(text, e.optBoolean("add")); said.add(Said(text, now, mode))
+                aloud(text, e.optBoolean("add"), urgent = e.optBoolean("urgent")); said.add(Said(text, now, mode))
                 main.launch { message = if (e.optBoolean("add") && e.optString("mode") == "text" && message.isNotEmpty()) (message + " " + text).takeLast(600) else text }
                 if (!prefs.safetySaid) main.launch { prefs.safetySaid = true; aloud(s.t("ui.safety"), add = true) }
             }
@@ -213,9 +215,9 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
     fun say(text: String) = aloud(text)
 
     /** Without a voice for this language, a screen reader that is on speaks instead. */
-    private fun aloud(text: String, add: Boolean = false, label: Boolean = false) {
+    private fun aloud(text: String, add: Boolean = false, label: Boolean = false, urgent: Boolean = false) {
         voiced.add(text); if (voiced.size > 60) voiced.removeAt(0)
-        if (!voiceMissing || !talkBack) return speaker.say(text, add, label = label)
+        if (!voiceMissing || !talkBack) return speaker.say(text, add, label = label, urgent = urgent)
         @Suppress("DEPRECATION") val e = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_ANNOUNCEMENT)
         e.text.add(text); e.packageName = app.packageName; e.className = Assistant::class.java.name
         runCatching { app.getSystemService(AccessibilityManager::class.java)?.sendAccessibilityEvent(e) }

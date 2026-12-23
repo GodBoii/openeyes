@@ -19,11 +19,14 @@ import kotlin.math.sin
 
 /** The phone's own offline speech engine. */
 class Speaker(private val context: Context, private val onVoice: (Boolean) -> Unit) {
-    private val pending = ConcurrentHashMap.newKeySet<String>(); private val ids = AtomicInteger()
+    private val pending = ConcurrentHashMap<String, String>(); private val ids = AtomicInteger()
     @Volatile private var ready = false; private class Waiting(val text: String, val add: Boolean, val locale: String?, val label: Boolean)
     private var early = ArrayList<Waiting>()
-    /** The name and warning of a mode, while they are being said. They are heard to the end, unless the user presses something. */
+    /** The name and warning of a mode, while they are being said. They are heard to the end, unless the user presses something or a danger is near. */
     @Volatile private var label: String? = null
+    val labelling get() = label.let { it != null && pending.containsKey(it) } || early.any { it.label }
+    /** What the last danger cut off or dropped; read by tests and never stored. */
+    @Volatile var cut = emptyList<String>(); private set
     private var tag = "en-US"
     var speed = 1f
         set(v) { field = v; if (ready) tts.setSpeechRate(v) }
@@ -52,20 +55,24 @@ class Speaker(private val context: Context, private val onVoice: (Boolean) -> Un
         onVoice(r >= TextToSpeech.LANG_AVAILABLE)
     }
 
-    /** @param add queue behind what is being said, instead of replacing it */
+    /**
+     * @param add queue behind what is being said, instead of replacing it
+     * @param urgent a near danger: it is said now, and nothing from before it comes back
+     */
     @Synchronized
-    fun say(text: String, add: Boolean = false, locale: String? = null, label: Boolean = false) {
+    fun say(text: String, add: Boolean = false, locale: String? = null, label: Boolean = false, urgent: Boolean = false) {
         if (text.isBlank()) return
-        if (!ready) { if (!add) early.removeAll { !it.label || label }; early.add(Waiting(text, add, locale, label)); return }
-        val behind = add || (!label && this.label.let { it != null && it in pending })
+        if (urgent) cut = early.map { it.text } + pending.entries.sortedBy { it.key.drop(1).toInt() }.map { it.value }
+        if (!ready) { if (urgent) early.clear() else if (!add) early.removeAll { !it.label || label }; early.add(Waiting(text, add, locale, label)); return }
+        val behind = !urgent && (add || (!label && labelling))
         if (locale != null && locale != tag) tts.language = Locale.forLanguageTag(locale)
         if (!behind) pending.clear()
-        val id = "u${ids.incrementAndGet()}"; pending.add(id); if (label) this.label = id
+        val id = "u${ids.incrementAndGet()}"; pending[id] = text; if (label) this.label = id
         val ok = tts.speak(text, if (behind) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH, Bundle(), id)
         if (ok != TextToSpeech.SUCCESS) done(id)
         if (locale != null && locale != tag) tts.language = Locale.forLanguageTag(tag)
     }
-    fun stop() { early.clear(); label = null; if (ready) tts.stop(); pending.clear() }
+    fun stop() { early.clear(); cut = emptyList(); label = null; if (ready) tts.stop(); pending.clear() }
     fun close() { stop(); tts.shutdown() }
 }
 

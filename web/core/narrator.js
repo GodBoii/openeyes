@@ -25,7 +25,7 @@ export class Narrator {
     const L = this.L; return out.map((g) => (g.length === 1 ? phraseFact(L, g[0]) : L.sentence([L.t('speech.item', { thing: g.map((f) => L.thing(f.key, f.n)).join(', '), where: L.where(g[0].x) }), L.distance(g[0].dist)]))).join('. ') + '.';
   }
 
-  /** @returns {{text:string, urgent:boolean}|null} */
+  /** @returns {{text:string, urgent:boolean}|null} urgent: a near danger is said, and said first */
   next(facts, now, { speaking = false, force = false } = {}) {
     const pool = this.first || force ? facts : this.steady(facts);
     if (this.first) this.prev = facts;
@@ -49,6 +49,7 @@ export class Narrator {
     const urgent = news.some((n) => n.danger);
     if (speaking && !urgent && !force) return null;
     if (!news.length) return null;
+    if (urgent) news.sort((a, b) => b.danger - a.danger); // it interrupts what is being said, so it must not come third in the sentence
     const max = this.first || force ? 4 : 2, pick = (urgent && !force && !this.first ? news.filter((n) => n.danger) : news).slice(0, max);
     const text = this.tell(pick.map((n) => n.f));
     if (!force && text === this.lastSentence && now - this.lastAny < 15000) return null;

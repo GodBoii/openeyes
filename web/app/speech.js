@@ -17,18 +17,19 @@ export class Speaker {
   get speaking() { return !!this.current || this.queue.length > 0 || performance.now() < this.until; }
   /** Unlock audio on iOS: must run inside the first tap. */
   unlock() { if (this.synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; this.synth.speak(u); } }
-  /** True while the name and warning of a mode are being said: they are always heard to the end, unless the user presses something. */
+  /** True while the name and warning of a mode are being said: they are heard to the end, unless the user presses something or a danger is near. */
   get labelling() { return (!!this.current && this.isLabel) || this.queue.some((q) => q.label); }
   stop() { this.queue = []; this.current = null; this.isLabel = false; this.until = 0; this.token = (this.token || 0) + 1; this.synth?.cancel(); }
   say(text, { urgent = false, add = false, label = false } = {}) {
     if (!text) return; this.log.push({ t: performance.now(), text }); this.last = add && this.last ? (this.last + ' ' + text).slice(-1200) : text;
-    if (!add || urgent) { if (this.labelling) this.queue = this.queue.filter((q) => q.label); else this.stop(); }
+    if (urgent) this.stop(); // a near danger: now, and nothing from before it comes back
+    else if (!add) { if (this.labelling) this.queue = this.queue.filter((q) => q.label); else this.stop(); }
     for (const p of split(text)) this.queue.push({ text: p, label }); this.onStart(this.last, text); if (!this.current) this.next();
   }
   next() {
     const q = this.queue.shift(); if (!q) { this.current = null; return; } const t = q.text; this.isLabel = q.label; this.onChunk(t);
     if (!this.voice) { // The screen reader speaks instead.
-      this.live.textContent = ''; setTimeout(() => { this.live.textContent = t; }, 30); this.current = t; const k = this.token;
+      this.live.textContent = ''; this.current = t; const k = this.token; setTimeout(() => { if (k === this.token) this.live.textContent = t; }, 30);
       setTimeout(() => { if (k === this.token) { this.current = null; this.next(); } }, 500 + t.length * 65); return;
     }
     const u = new SpeechSynthesisUtterance(t), k = this.token; u.voice = this.voice; u.lang = this.voice.lang; u.rate = this.rate; this.current = u;
