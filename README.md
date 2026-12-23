@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://office212.github.io/openeyes/"><img src="docs/media/hero.png" alt="OpenEyes. Point the phone, hear the world. Two phones: one says that stairs and a person are ahead, the other tells in Hebrew which banknote it sees." width="100%"></a>
+  <a href="https://office212.github.io/openeyes/"><img src="docs/media/hero.png" alt="OpenEyes. Point the phone, hear the world. Two phones: one says that stairs and a person are ahead, the other reads a Hebrew letter aloud." width="100%"></a>
 </p>
 
 <p align="center">
