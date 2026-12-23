@@ -7,11 +7,20 @@ on:
     branches: [main]
   workflow_dispatch:
 concurrency: { group: pages, cancel-in-progress: false }
-permissions: { contents: read, pages: write, id-token: write }
+permissions: {}
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # The branches filter above also matches a pull request from a fork whose branch is called main.
+    # Only a push to main in this repository, or a manual start on main, may publish.
+    if: >-
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
