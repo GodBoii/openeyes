@@ -34,8 +34,8 @@ const gate = new MessageChannel(); let open = null; gate.port1.onmessage = () =>
 const breathe = () => new Promise((r) => { open = r; gate.port2.postMessage(0); });
 const host = {
   has: (n) => !!ready[n],
-  async infer(name, quad, w, h) {
-    const s = await model(name); await breathe(); const t = performance.now(), x = sample(pyr, quad, w, h), r = await s.run({ input: new ort.Tensor('float32', x, [1, 3, h, w]) });
+  async infer(name, quad, w, h, stale) {
+    const s = await model(name); await breathe(); if (stale()) throw new Error('stale'); const t = performance.now(), x = sample(pyr, quad, w, h), r = await s.run({ input: new ort.Tensor('float32', x, [1, 3, h, w]) });
     const d = performance.now() - t; const q = timing[name] || (timing[name] = { n: 0, ms: 0 }); q.n++; q.ms += d;
     return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.data]));
   },
