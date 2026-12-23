@@ -13,6 +13,12 @@ Real photographs, resized. Thank you to the photographers. These pictures keep t
 | [A stop sign and street name](https://www.flickr.com/photos/17258892@N05/2587509063) | ralphbijker | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | [Kitsilano Beach sign](https://www.flickr.com/photos/jamesz_flickr/4341215320) | JamesZ_Flickr | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | [A Hebrew no entry sign in a field](https://commons.wikimedia.org/wiki/File:No_entrance_sign.jpg) | Matanya (Wikimedia Commons) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [Four framed shekel notes](https://commons.wikimedia.org/wiki/File:Reuven_Rivlin_receives_the_new_bills_for_NIS,_November_2017_(1098).jpg), cropped, also to single notes | Mark Neyman / Government Press Office of Israel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [One shekel coin](https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_50000_israeli_coins.jpg) | חן חייק (PikiWiki Israel) | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
+| [Ten shekel coins](https://commons.wikimedia.org/wiki/File:10_coin_shekel.jpg) | SpampPeti | CC0 |
+| [Hands holding dollar bills](https://universe.roboflow.com/object-detection/currency-v4f8j), one also darkened by us | Roboflow Universe contributors | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [A car in a container](https://www.flickr.com/photos/l2f1/5143766605) | Glen | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| [A rider and a palm tree](https://www.flickr.com/photos/kryten/8065279964) | Bob Whitehead | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 
 The Flickr photos were found through [Open Images](https://storage.googleapis.com/openimages/web/index.html).
 

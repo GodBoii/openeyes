@@ -33,15 +33,16 @@ export function decodeObjects(out, min = MAYBE) {
   return nms(r);
 }
 
-const DOOR_KEYS = ['door', 'stairs', 'door_handle'];
+const DOOR_KEYS = ['door', 'stairs']; // handles were trained too, but are found too rarely to be useful
+const DOOR_MIN = [0.22, 0.2], DOOR_SURE = [0.42, 0.3]; // measured on Open Images validation photos
 /** Centre-heatmap head in seg.onnx: heat [3,g,g] (already peak-only), ltrb [4,g,g]. */
-export function decodeDoors(out, g, min = 0.25) {
+export function decodeDoors(out, g) {
   const r = [], n = g * g;
-  for (let c = 0; c < 3; c++) for (let i = 0; i < n; i++) {
+  for (let c = 0; c < DOOR_KEYS.length; c++) for (let i = 0; i < n; i++) {
     const conf = out.heat[c * n + i];
-    if (conf < min) continue;
+    if (conf < DOOR_MIN[c]) continue;
     const x = ((i % g) + 0.5) / g, y = (Math.floor(i / g) + 0.5) / g;
-    r.push({ key: DOOR_KEYS[c], conf, box: [Math.max(0, x - out.ltrb[i]), Math.max(0, y - out.ltrb[n + i]), Math.min(1, x + out.ltrb[2 * n + i]), Math.min(1, y + out.ltrb[3 * n + i])] });
+    r.push({ key: DOOR_KEYS[c], conf, sure: conf >= DOOR_SURE[c], box: [Math.max(0, x - out.ltrb[i]), Math.max(0, y - out.ltrb[n + i]), Math.min(1, x + out.ltrb[2 * n + i]), Math.min(1, y + out.ltrb[3 * n + i])] });
   }
   return nms(r, 0.45);
 }
@@ -131,7 +132,7 @@ const rank = (o) => (RANK[o.key] ?? 5) + (o.dist == null ? 0.6 : Math.min(o.dist
 /** Merge every source into one list of facts, most important first. */
 export function buildScene({ objects = [], doors = [], seg, depth, frame }) {
   let list = objects.map((o) => ({ ...o, sure: o.conf >= SURE }));
-  for (const d of doors) list.push({ ...d, sure: d.conf >= 0.45 });
+  for (const d of doors) list.push({ ...d });
   const g = seg ? Math.sqrt(seg.label.length) : 0;
   let share = {};
   if (seg) {

@@ -3,7 +3,7 @@
 import { chromium } from 'playwright'; import { spawn } from 'node:child_process'; import { mkdirSync } from 'node:fs';
 const out = new URL('../docs/media/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
 const sv = spawn('node', [new URL('serve.mjs', import.meta.url).pathname, '8124'], { env: { ...process.env, PREFIX: '/openeyes' }, stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 600));
-const b = await chromium.launch(), S = [['room-he', 'room.jpg', 'scene', 'he', 'light', 'כיסא'], ['text-he', 'letter-he.jpg', 'text', 'he', 'dark', 'הפגישה נקבעה'], ['product-en', 'label-en.jpg', 'product', 'en', 'light', 'Expires'], ['money-he', 'money.jpg', 'money', 'he', 'dark', 'שקל'], ['money-en', 'money.jpg', 'money', 'en', 'light', 'shekel'], ['stairs-en', 'stairs-up.jpg', 'scene', 'en', 'dark', 'Careful, stairs']];
+const b = await chromium.launch(), S = [['room-he', 'room.jpg', 'scene', 'he', 'light', 'כיסא'], ['text-he', 'letter-he.jpg', 'text', 'he', 'dark', 'הפגישה נקבעה'], ['product-en', 'label-en.jpg', 'product', 'en', 'light', 'Expires'], ['money-en', 'money-usd_20_note.jpg', 'money', 'en', 'dark', '20 dollar'], ['stairs-en', 'stairs-up.jpg', 'scene', 'en', 'dark', 'Careful, stairs']];
 for (const [name, img, mode, lang, theme, want] of S) {
   if (process.argv[2] && !name.includes(process.argv[2])) continue;
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: theme }), p = await c.newPage();

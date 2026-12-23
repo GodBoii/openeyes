@@ -35,7 +35,7 @@ OpenEyes is a voice in your pocket. Point the phone, and it says what is there. 
 When it is not sure, it says “I think”. When it cannot read something, it says so.
 
 <p align="center">
-  <img src="docs/media/welcome.png" width="24%" alt="First screen: two large buttons, English and Hebrew">
+  <img src="docs/media/money-en.png" width="24%" alt="Recognizing a 20 dollar bill held in a hand">
   <img src="docs/media/text-he.png" width="24%" alt="Reading a Hebrew letter aloud">
   <img src="docs/media/product-en.png" width="24%" alt="Light theme, reading a food label and its expiry date">
   <img src="docs/media/room-he.png" width="24%" alt="Describing a room in Hebrew">
