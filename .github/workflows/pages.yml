@@ -21,7 +21,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions: { contents: read, pages: write, id-token: write }
-    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url || steps.again.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event.workflow_run.head_sha || github.ref }}" }
@@ -31,5 +31,15 @@ jobs:
         with: { enablement: true }
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }
+      # GitHub sometimes needs more than half a second to list a fresh upload, and deploy-pages asks only once.
+      - name: Give GitHub time to list the upload
+        run: sleep 15
       - id: d
+        continue-on-error: true # one more try below decides
+        uses: actions/deploy-pages@v4
+      - name: Wait before the second and last try
+        if: steps.d.outcome == 'failure'
+        run: sleep 60
+      - id: again
+        if: steps.d.outcome == 'failure'
         uses: actions/deploy-pages@v4
