@@ -42,7 +42,7 @@ class CoreTest {
     @Test fun lightUsesTheLightSensor() = runBlocking {
         val out = ArrayList<JSONObject>(); val c = Core(Rig::text, Rig.models) { out.add(it) }
         c.language("en"); c.mode("light"); c.start(); repeat(3) { c.tick(1000L + 200 * it, plain(120), false, 0f) }; c.close()
-        assertTrue(out.toString(), out.any { it.optString("text").startsWith("Dark.") } && out.any { it.getString("type") == "tone" })
+        assertTrue(out.toString(), out.any { it.optString("text") == "Dark." } && out.any { it.getString("type") == "tone" })
     }
 
     @Test fun commandsAndLanguageSwitch() = runBlocking {

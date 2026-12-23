@@ -19,7 +19,8 @@ This is the one list of what OpenEyes may say about itself. A new or stronger pu
 | Around me | Beta | Fixed test pictures. Doors alone: 734 photos, 58 % found, 48 % of what is called a door is one | Silence before stairs or a glass door | “No warning means that the way is clear” |
 | Find | Beta | Two test pictures | Points to the wrong thing | “It is not in this room” |
 | Product | Beta | Two made labels | Wrong name or amount | “It would have warned me about the date” |
-| Color, Light | Beta | One picture each and unit tests | Wrong color in poor light | “These clothes match” |
+| Color | Beta | One picture and unit tests | Wrong color in poor light | “These clothes match” |
+| Light | Beta | One picture and unit tests. Says a brightness and its side, never whether a lamp is on | “Dark” when the camera is covered | “I switched the light off” |
 | People | Beta | One picture | Says that nobody is there when a person is turned away | “I am alone” |
 
 ## Public claims
@@ -27,7 +28,7 @@ This is the one list of what OpenEyes may say about itself. A new or stronger pu
 | Claim | Where | Evidence | Conditions | Status | Owner |
 |---|---|---|---|---|---|
 | Images do not leave the device | site, README, app, release notes | Android: no internet permission in the built APK, checked in CI. Web: tests fail on a request to another address | Web tests cover Chromium only | Proven for those conditions | privacy-release-builder |
-| Spoken words stay on the device | nowhere, must not be said | Android can use an online voice | | Removed | privacy-release-builder |
+| Spoken words stay on the device | nowhere, must not be said. The warning in the release notes of 0.9.0 corrects “all of it happens on the phone” | Android can use an online voice | | Removed | privacy-release-builder |
 | The web version uses only voices installed on the device | README, LIMITS | `web/app/speech.js` accepts only voices that the browser marks as local | Relies on what the browser says. No test yet | Checked in code | privacy-release-builder |
 | Works offline | site, README | Web: a test cuts the network, reloads and reads a letter. Android: emulator in airplane mode | Chromium and emulator. No real phone, no iPhone | Proven for those conditions | privacy-release-builder |
 | No face recognition | README, LIMITS | There is no such model in `web/models` or code that compares faces | | Proven | privacy-release-builder |
@@ -46,7 +47,7 @@ This is the one list of what OpenEyes may say about itself. A new or stronger pu
 | Distances in meters, or in steps | Not calibrated on any phone |
 | Whether stairs go up or down | Never evaluated |
 | Whether someone smiles | Easy to get wrong, and not ours to say |
-| “The light is on” | The app measures brightness, not lamps |
+| “The light is on”, “the light is probably off” | The app measures brightness, not lamps. A dark room says only “Dark.” |
 | “Find my keys” | It finds a kind of thing, not whose it is |
 | “Nothing leaves the device” | True for images, not for words spoken by an online Android voice |
 | “Free forever” | Nobody can promise that |
