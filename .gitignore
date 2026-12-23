@@ -8,3 +8,5 @@ node_modules/
 /test-results/
 .DS_Store
 __pycache__/
+/.claude/worktrees/
+/.claude/settings.local.json
