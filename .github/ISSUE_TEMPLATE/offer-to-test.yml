@@ -1,0 +1,43 @@
+name: Offer to test
+description: You are blind or have low vision, or you know someone who does, and want to try OpenEyes.
+title: "I want to test"
+labels: ["tester"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most valuable help there is. Please do not write medical details here, the page is public. Hebrew is welcome. אפשר לכתוב בעברית.
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who will be testing?
+      options:
+        - I will, I use a screen reader
+        - I will, I use large text or zoom
+        - I will test together with a friend or family member
+        - A group or an organization
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Which phone?
+      placeholder: iPhone 12, or Samsung A54
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Hebrew
+        - English
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you most like it to do for you?
+    validations:
+      required: false

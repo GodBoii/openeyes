@@ -15,6 +15,16 @@ export class Narrator {
     this.prev = facts; return ok;
   }
 
+  /** Things in the same place share one sentence: "Cup, plate ahead of you, within arm's reach." */
+  tell(facts) {
+    const out = [], simple = (f) => f.sure && !DANGER.has(f.key) && f.key !== 'wall' && !f.text;
+    for (const f of facts) {
+      const mate = simple(f) && out.find((g) => simple(g[0]) && side(g[0].x) === side(f.x) && bucket(g[0].dist) === bucket(f.dist));
+      if (mate) mate.push(f); else out.push([f]);
+    }
+    const L = this.L; return out.map((g) => (g.length === 1 ? phraseFact(L, g[0]) : L.sentence([L.t('speech.item', { thing: g.map((f) => L.thing(f.key, f.n)).join(', '), where: L.where(g[0].x) }), L.distance(g[0].dist)]))).join('. ') + '.';
+  }
+
   /** @returns {{text:string, urgent:boolean}|null} */
   next(facts, now, { speaking = false, force = false } = {}) {
     const pool = this.first || force ? facts : this.steady(facts);
@@ -40,7 +50,7 @@ export class Narrator {
     if (speaking && !urgent && !force) return null;
     if (!news.length) return null;
     const max = this.first || force ? 4 : 2, pick = (urgent && !force && !this.first ? news.filter((n) => n.danger) : news).slice(0, max);
-    const text = pick.map(({ f }) => phraseFact(this.L, f)).join('. ') + '.';
+    const text = this.tell(pick.map((n) => n.f));
     if (!force && text === this.lastSentence && now - this.lastAny < 15000) return null;
     for (const { f } of pick) {
       const s = side(f.x), old = this.said.get(f.key) || { places: new Map() };

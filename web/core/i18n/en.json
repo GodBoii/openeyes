@@ -416,7 +416,8 @@
   "unclear": "Part of the text was not clear enough to read.",
   "maybe": "I am not sure about this line: {text}",
   "end": "End of text.",
-  "cutLeft": "The text is cut off on the left. Move the phone left.",
+  "faint": "The print is faint, so some words may be missing. More light helps.",
+    "cutLeft": "The text is cut off on the left. Move the phone left.",
   "cutRight": "The text is cut off on the right. Move the phone right.",
   "cutTop": "The text is cut off at the top. Move the phone up.",
   "cutBottom": "The text is cut off at the bottom. Move the phone down.",
@@ -456,7 +457,7 @@
   "names": {
    "black": "black",
    "white": "white",
-   "gray": "gray",
+   "gray": "gray", "whitegray": "white or light gray",
    "red": "red",
    "orange": "orange",
    "brown": "brown",

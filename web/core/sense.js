@@ -12,7 +12,9 @@ export function lab(r, g, b) {
 export function nameColor(L, a, b) {
   const C = Math.hypot(a, b), h = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360;
   if (L < 14 && C < 14) return { name: 'black', mod: '' };
-  if (C < 8 || (C < 11 && L < 35)) return L > 88 ? { name: 'white', mod: '' } : L < 20 ? { name: 'black', mod: '' } : { name: 'gray', mod: L > 70 ? 'light' : L < 38 ? 'dark' : '' };
+  // Room light tints white and grey things: a faint yellow or green is not a colour,
+  // and a white cup in the shade looks grey to a camera. Say so.
+  if (C < 8 || (C < 11 && L < 35) || (C < 13 && h > 95 && h < 175)) return L > 60 && L <= 88 ? { name: 'whitegray', mod: '' } : L > 88 ? { name: 'white', mod: '' } : L < 20 ? { name: 'black', mod: '' } : { name: 'gray', mod: L < 38 ? 'dark' : '' };
   if (h >= 55 && h < 105 && C < 24 && L > 66) return L > 90 && C < 12 ? { name: 'white', mod: '' } : { name: 'beige', mod: '' };
   const m = (d, l) => (L > l ? 'light' : L < d ? 'dark' : '');
   if (h < 14 || h >= 342) return L > 62 ? { name: 'pink', mod: '' } : L < 30 ? { name: 'burgundy', mod: '' } : { name: C < 42 && L > 45 ? 'pink' : 'red', mod: '' };
@@ -22,8 +24,8 @@ export function nameColor(L, a, b) {
   if (h < 122) return L > 80 && C > 40 ? { name: 'yellow', mod: '' } : L < 55 ? { name: 'olive', mod: '' } : { name: 'green', mod: m(35, 72) };
   if (h < 172) return { name: 'green', mod: m(35, 72) };
   if (h < 225) return { name: 'turquoise', mod: m(35, 80) };
-  if (h < 292) return L > 66 ? { name: 'lightblue', mod: '' } : L < 27 ? { name: 'navy', mod: '' } : { name: 'blue', mod: '' };
-  if (h < 322) return h < 305 && L < 38 && C > 40 ? { name: 'blue', mod: '' } : { name: 'purple', mod: m(28, 68) };
+  if (h < 307) return L > 66 ? { name: 'lightblue', mod: '' } : L < 27 ? { name: 'navy', mod: '' } : { name: 'blue', mod: '' };
+  if (h < 322) return { name: 'purple', mod: m(28, 68) };
   return L > 60 ? { name: 'pink', mod: '' } : { name: 'purple', mod: m(28, 68) };
 }
 /** rgb: Uint8 array of a small centre patch. */
@@ -46,7 +48,7 @@ export function describeColor(L, rgb) {
   let t = say(a);
   if (b && b.share > 0.36) t = L.t('color.two', { a: say(a), b: say(b) }); else if (b && b.share > 0.16) t = L.t('color.mostly', { a: say(a), b: say(b) });
   t = t[0].toUpperCase() + t.slice(1) + '.';
-  return { text: lum < 16 && a.name !== 'black' || lum < 9 ? t + ' ' + L.t('color.lowLight') : t, key: list.filter((q) => q.share > 0.16).map((q) => q.name + q.mod).join('+'), lum };
+  return { text: lum < 9 ? t + ' ' + L.t('color.lowLight') : t, key: list.filter((q) => q.share > 0.16).map((q) => q.name + q.mod).join('+'), lum };
 }
 
 /** Light: 0..100. lux (phone light sensor) wins over the picture, which auto exposure flattens. */

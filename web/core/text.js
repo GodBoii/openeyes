@@ -16,8 +16,15 @@ export function ctc(index, prob) {
   return { text, conf: n ? sum / n : 0, low: n ? low : 0 };
 }
 
+/** The surer of two readings. A lost letter is the more common mistake, so a longer
+ *  reading wins when nearly as sure; a doubled letter does not count as longer. */
+export function surer(a, b) {
+  const v = (x) => x.conf + x.low * 0.1, n = (x) => x.text.replace(/(.)\1+/g, '$1').length;
+  return v(b) - v(a) + (n(b) > n(a) ? 0.06 : n(b) < n(a) ? -0.06 : 0) > 0 ? b : a;
+}
+
 /** Text map -> tilted word boxes -> lines. Coordinates come back in frame pixels. */
-export function findLines(map, w, h, frameW, frameH, thresh = 90) {
+export function findLines(map, w, h, frameW, frameH, thresh = 60) {
   const seen = new Uint8Array(w * h), comps = [];
   for (let s = 0; s < w * h; s++) {
     if (seen[s] || map[s] < thresh) continue;
@@ -31,7 +38,8 @@ export function findLines(map, w, h, frameW, frameH, thresh = 90) {
     }
     if (px.length >= 6 && c / px.length > 130) comps.push(px);
   }
-  if (!comps.length) return { angle: 0, lines: [] };
+  if (!comps.length) return { angle: 0, lines: [], weak: false };
+  let ms = 0, mn = 0; for (const px of comps) for (const p of px) { ms += map[p]; mn++; } const weak = ms / mn < 240; // faint or blurred print
   // Page tilt: weighted median of the main axis of long words.
   const an = [];
   for (const px of comps) {
@@ -60,12 +68,12 @@ export function findLines(map, w, h, frameW, frameH, thresh = 90) {
   const lines = joinWords(words), sx = frameW / w, sy = frameH / h;
   const pt = (u, v) => [(u * co - v * si) * sx, (u * si + v * co) * sy];
   for (const l of lines) {
-    const box = (u0, u1, v0, v1) => { const p = (v1 - v0) * 0.05, e = (v1 - v0) * 0.17; return [...pt(u0 - e, v0 - p), ...pt(u1 + e, v0 - p), ...pt(u1 + e, v1 + p), ...pt(u0 - e, v1 + p)]; };
+    const box = (u0, u1, v0, v1) => { const p = (v1 - v0) * 0.05, e = (v1 - v0) * (weak ? 0.25 : 0.17); return [...pt(u0 - e, v0 - p), ...pt(u1 + e, v0 - p), ...pt(u1 + e, v1 + p), ...pt(u0 - e, v1 + p)]; };
     l.quad = box(l.u0, l.u1, l.v0, l.v1);
     for (const w of l.words) w.quad = box(w.u0, w.u1, l.v0, l.v1);
     l.heightPx = (l.v1 - l.v0) * sy;
   }
-  return { angle, lines };
+  return { angle, lines, weak };
 }
 
 function joinWords(words) {
@@ -123,7 +131,7 @@ export function readingOrder(lines, rtl) {
 export function mergeNumbers(line, words) {
   const num = (t) => (t.match(/\d/g) || []).length;
   // A sentence dot belongs after the number, not before it.
-  for (const w of words) w.text = w.text.replace(/^([.,])(\d+)$/, '$2$1');
+  for (const w of words) w.text = w.text.replace(/^([.,])(\d[\d:.,/-]*)$/, '$2$1');
   const a = line.text.split(' '), b = words.filter((w) => w.text);
   if (a.length === b.length) {
     let low = line.low, conf = line.conf; const t = a.map((x, i) => { if (!num(x) && !num(b[i].text)) return x; low = Math.min(low, b[i].low); conf = Math.min(conf, b[i].conf); return b[i].text; });

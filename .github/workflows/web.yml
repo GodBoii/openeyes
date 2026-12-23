@@ -1,0 +1,54 @@
+name: Web and core
+on:
+  push:
+  pull_request:
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+permissions:
+  contents: read
+jobs:
+  core:
+    name: Core logic, languages, forms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: node tools/check-forms.mjs
+      - name: models.json matches the models
+        run: node tools/models/manifest.mjs && git diff --exit-code web/models/models.json
+      - name: Offline list matches the files
+        run: node tools/check-offline.mjs
+  pictures:
+    name: Spoken results on the test pictures (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { shard: ['1/3', '2/3', '3/3'] } }
+    env: { SHARD: '${{ matrix.shard }}', THREADS: '4' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node tests/images.mjs --report transcript.md
+      - if: always()
+        run: cat transcript.md >> "$GITHUB_STEP_SUMMARY"
+  browser:
+    name: Browser (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { part: ['1/3', '2/3', '3/3'] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Record a fake camera
+        run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null
+          ffmpeg -v error -y -loop 1 -i testdata/images/room.jpg -t 2 -r 10 -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720" -q:v 3 /tmp/oe-cam.mjpeg
+      - run: npx playwright test -c tests/web --shard=${{ matrix.part }}
+      - if: always()
+        run: (echo '```'; cat /tmp/oe/web.txt; echo '```') >> "$GITHUB_STEP_SUMMARY" || true

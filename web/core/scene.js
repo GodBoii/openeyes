@@ -155,6 +155,8 @@ export function buildScene({ objects = [], doors = [], seg, depth, frame }) {
     if (o.key === 'stairs' && seg) o.dir = stairsDirection(seg.label, g, depth, o.box, frame);
   }
   // What people wear or carry belongs to them; it is not a thing in the way.
+  // The running figure on an exit sign is not a person.
+  const signs = list.filter((o) => o.key === 'sign'); list = list.filter((o) => o.key !== 'person' || !signs.some((s) => inside(o.box, s.box) > 0.8));
   const people = list.filter((o) => o.key === 'person');
   list = list.filter((o) => (o.key !== 'person' || o.area > 0.004) && !(WORN.has(o.key) && people.some((p) => inside(o.box, p.box) > 0.6)));
   const near = seg ? obstacle(depth, seg.label, g) : null;

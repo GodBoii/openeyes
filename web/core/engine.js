@@ -9,7 +9,7 @@
 import { decodeObjects, decodeDoors, buildScene, groupFacts, phraseFact } from './scene.js';
 import { Narrator } from './narrator.js';
 import { Finder } from './find.js';
-import { ctc, findLines, readingOrder, isHebrew, plausible, mergeNumbers, SURE_TEXT, sameText } from './text.js';
+import { surer, ctc, findLines, readingOrder, isHebrew, plausible, mergeNumbers, SURE_TEXT, sameText } from './text.js';
 import { parseProduct, phraseExpiry, phraseAmount } from './product.js';
 import { describeColor, lightLevel, decodeFaces, faceQuad, smile, phraseFaces, phraseMoney } from './sense.js';
 import { MONEY_SPEC, decodeMoney, mergeMoney } from './money.js';
@@ -80,7 +80,8 @@ export class Engine {
   async perceive(ctx, { depth = true } = {}) {
     const { w, h } = ctx.frame, full = rect(0, 0, w, h);
     const o = await this.host.infer('objects', full, OBJ, OBJ), s = await this.host.infer('seg', full, SEG, SEG);
-    if (depth || !this.depth) {
+    const has = (n) => !this.host.has || this.host.has(n); // the web version loads the rest in the background
+    if (has('depth') && (depth || !this.depth)) {
       const L = 252, a = Math.round(Math.min(w, h) / Math.max(w, h) * L / 14) * 14, dw = w >= h ? L : a, dh = w >= h ? a : L;
       const d = await this.host.infer('depth', full, dw, dh); this.depth = { data: d.depth, w: Math.floor(dw / 4), h: Math.floor(dh / 4) };
     }
@@ -98,7 +99,7 @@ export class Engine {
       this.emptyAt = now; this.narr.first = false; this.say(this.L.t(seen.lum < 22 ? 'speech.dark' : 'speech.nothing'));
     }
     const sign = list.find((o) => o.key === 'sign' && o.sure && o.area > 0.015);
-    if (sign && !first && !ctx.speaking && this.n % 2 === 0) await this.readSign(sign, now, ctx, token);
+    if (sign && !first && !ctx.speaking && this.n % 2 === 0 && (!this.host.has || (this.host.has('text_det') && this.host.has('text_rec')))) await this.readSign(sign, now, ctx, token);
     return this.still > 2 ? 450 : 120;
   }
   async readSign(sign, now, ctx, token) {
@@ -134,18 +135,22 @@ export class Engine {
       const s = Math.min(k / Math.max(rw, rh), region ? 4 : 1.5), dw = Math.max(64, Math.round(rw * s / 32) * 32), dh = Math.max(64, Math.round(rh * s / 32) * 32);
       const o = await this.host.infer('text_det', rect(x0, y0, x1, y1), dw, dh); found = findLines(o.map, dw / 2, dh / 2, rw, rh);
       const hs = found.lines.map((l) => l.h * 2).sort((a, b) => a - b), med = hs[hs.length >> 1] || 0;
-      if (pass || !med || med > 15 || Math.max(rw, rh) <= k * 1.1 || region) break; k = 1440; // small print: look closer
+      if (pass || !med || (med > 15 && !found.weak) || Math.max(rw, rh) <= k * 1.1 || region) break; k = 1440; // small or faint print: look closer
     }
     let lines = found.lines.filter((l) => l.heightPx > 7); for (const l of lines) for (let i = 0; i < 8; i += 2) { l.quad[i] += x0; l.quad[i + 1] += y0; }
     lines = lines.filter((l) => (l.u1 - l.u0) > 0.6 * (l.v1 - l.v0));
-    const out = { lines: [], unclear: 0, edges: this.edges(lines, w, h), count: lines.length }; if (!lines.length) return out;
+    const out = { lines: [], unclear: 0, weak: found.weak, edges: this.edges(lines, w, h), count: lines.length }; if (!lines.length) return out;
     let latin = false;
     const strip = async (quad, up, k) => {
       const q = up ? flip(quad) : quad, W = Math.hypot(q[2] - q[0], q[3] - q[1]), H = Math.hypot(q[6] - q[0], q[7] - q[1]) || 1;
       const tw = Math.min(1920, Math.max(48, Math.round(W / H * 48 * k / 16) * 16)), r = await this.host.infer('text_rec', q, tw, 48); return ctc(r.index, r.prob);
     };
-    // Latin letters are narrow: a wider strip keeps double letters apart.
-    const read = (l, up) => strip(l.quad, up, latin ? 1.3 : 1);
+    // Latin letters: a wider strip keeps narrow letters apart but can double wide
+    // ones. When a letter is in doubt, look at both widths and keep the surer one.
+    const read = async (l, up) => {
+      const r = await strip(l.quad, up, latin ? 1.3 : 1); if (!latin || !r.text || r.low > 0.96 || (r.text.length > 24 && r.low > 0.6)) return r;
+      let best = r; for (const k of [1.15, 1]) { best = surer(best, await strip(l.quad, up, k)); if (r.text.length > 24) break; } return best;
+    };
     const refine = async (l, r) => {
       if (!isHebrew(r.text) || !/\d/.test(r.text) || l.words.length < 2) return r;
       const ws = [...l.words].sort((a, b) => b.u1 - a.u1); if (out.flipped) ws.reverse(); // rightmost word first
@@ -191,7 +196,7 @@ export class Engine {
     const all = said.join('\n'); this.doneThumb = this.thumb;
     if (old) { if (sameText(old, all)) return 300; push(all.replace(/\n/g, ' ')); buf = ''; }
     if (buf) push(buf);
-    if (r.edges) push(L.t('text.' + r.edges)); else if (r.unclear > 1 && r.unclear >= r.lines.length * 0.2) push(L.t('text.unclear'));
+    if (r.edges) push(L.t('text.' + r.edges)); else if (r.weak) push(L.t('text.faint')); else if (r.unclear > 1 && r.unclear >= r.lines.length * 0.2) push(L.t('text.unclear'));
     this.lastText = all; this.transcript = r; return 400;
   }
 

@@ -1,0 +1,27 @@
+{
+  "today": "2026-12-23T12:00:00Z",
+  "cases": [
+    {"file":"images/room.jpg","mode":"scene","title":"A room with doorways and a red chair","author":"Robin Zebrowski","source":"https://www.flickr.com/photos/firepile/886733713","licence":"CC BY 2.0","en":{"contains":["door","chair slightly to your right"],"never":["stairs","person"]},"he":{"contains":["דלת","כיסא מעט ימינה"],"never":["מדרגות","אדם"]}},
+    {"file":"images/room.jpg","mode":"find","target":"chair","ticks":4,"en":{"contains":["Chair found, slightly to your right"]},"he":{"contains":["מצאתי כיסא, מעט ימינה"]}},
+    {"file":"images/person-on-steps.jpg","mode":"scene","title":"A smiling person sitting on wooden steps","author":"Keith Yahl","source":"https://www.flickr.com/photos/yahl/12568197383","licence":"CC BY 2.0","en":{"contains":["stairs ahead of you","person ahead of you"]},"he":{"contains":["מדרגות לפניך","אדם לפניך"]}},
+    {"file":"images/person-on-steps.jpg","mode":"face","en":{"contains":["One person","smiling"]},"he":{"contains":["אדם אחד","חיוך"]}},
+    {"file":"images/stairs-up.jpg","mode":"scene","title":"A person on a long stone staircase","author":"McKay Savage","source":"https://www.flickr.com/photos/mckaysavage/130874180","licence":"CC BY 2.0","en":{"contains":["Careful, stairs","person slightly to your right"]},"he":{"contains":["זהירות, מדרגות","אדם מעט ימינה"]}},
+    {"file":"images/door-outside.jpg","mode":"scene","title":"A white street door above metal steps","author":"Joost Markerink","source":"https://www.flickr.com/photos/joostmarkerink/16857826416","licence":"CC BY 2.0","en":{"contains":["door"]},"he":{"contains":["דלת"]}},
+    {"file":"images/terrace.jpg","mode":"scene","title":"A terrace with a round sofa and wooden boxes","author":"woot","source":"https://www.flickr.com/photos/wuzzlive/15557668485","licence":"CC BY 2.0","en":{"contains":["couch slightly to your left"],"never":["person"]},"he":{"contains":["ספה מעט שמאלה"],"never":["אדם"]}},
+    {"file":"images/cup.jpg","mode":"find","target":"cup","ticks":4,"title":"A cup of coffee","author":"mi)","source":"https://www.flickr.com/photos/46695600@N03/6641737061","licence":"CC BY 2.0","en":{"contains":["Cup found, ahead of you, within arm's reach"]},"he":{"contains":["מצאתי כוס, לפניך, במרחק נגיעה"]}},
+    {"file":"images/cup.jpg","mode":"color","en":{"contains":["white or light gray"],"never":["green"]},"he":{"contains":["לבן או אפור בהיר"],"never":["ירוק"]}},
+    {"file":"images/sign-street.jpg","mode":"text","title":"A stop sign and street name","author":"ralphbijker","source":"https://www.flickr.com/photos/17258892@N05/2587509063","licence":"CC BY 2.0","en":{"contains":["TECHNOLOGY CT","STOP"]},"he":{"contains":["TECHNOLOGY CT","STOP"]}},
+    {"file":"images/sign-street.jpg","mode":"scene","en":{"contains":["sign","STOP"]},"he":{"contains":["שלט","STOP"]}},
+    {"file":"images/sign-beach.jpg","mode":"text","title":"Kitsilano Beach sign","author":"JamesZ_Flickr","source":"https://www.flickr.com/photos/jamesz_flickr/4341215320","licence":"CC BY 2.0","en":{"contains":["KITSILANO BEACH"]},"he":{"contains":["KITSILANO BEACH"]}},
+    {"file":"images/sign-no-entry-he.jpg","mode":"text","title":"A Hebrew no entry sign in a field","author":"Matanya (Wikimedia Commons)","source":"https://commons.wikimedia.org/wiki/File:No_entrance_sign.jpg","licence":"CC BY-SA 3.0","en":{"contains":["אין כניסה"]},"he":{"contains":["אין כניסה"]}},
+    {"file":"images/sign-exit-he.jpg","mode":"text","synthetic":true,"en":{"contains":["יציאת חירום","EMERGENCY EXIT"]},"he":{"contains":["יציאת חירום","EMERGENCY EXIT"]}},
+    {"file":"images/letter-he.jpg","mode":"text","synthetic":true,"en":{"contains":["עיריית חיפה, מחלקת הרווחה","בקשתך אושרה","10:30","הנביאים 24","04-8356789","רונית לוי"]},"he":{"contains":["עיריית חיפה, מחלקת הרווחה","בקשתך אושרה","10:30","הנביאים 24","04-8356789","רונית לוי"]}},
+    {"file":"images/letter-he-sideways-dim.jpg","mode":"text","synthetic":true,"en":{"contains":["עיריית חיפה","בקשתך אושרה","10:30","04-8356789","print is faint"]},"he":{"contains":["עיריית חיפה","בקשתך אושרה","10:30","04-8356789","הכתב חלש"]}},
+    {"file":"images/letter-en.jpg","mode":"text","synthetic":true,"en":{"contains":["Riverside Library","The book you asked for has arrived.","555 0142","Dana Miller, Librarian"]},"he":{"contains":["Riverside Library","555 0142"]}},
+    {"file":"images/letter-en-upside-down.jpg","mode":"text","synthetic":true,"en":{"contains":["Riverside Library","The book you asked for has arrived.","555 0142"]},"he":{"contains":["Riverside Library","555 0142"]}},
+    {"file":"images/menu-he.jpg","mode":"text","synthetic":true,"en":{"contains":["מרק עדשים 28","סלט ירקות 34","שניצל עם אורז 58"]},"he":{"contains":["מרק עדשים 28","סלט ירקות 34","שניצל עם אורז 58"]}},
+    {"file":"images/label-he.jpg","mode":"product","synthetic":true,"en":{"contains":["חלב טרי","one liter","March 14, 2027"]},"he":{"contains":["חלב טרי","ליטר אחד","14 במרץ 2027"]}},
+    {"file":"images/label-en.jpg","mode":"product","synthetic":true,"en":{"contains":["Oat Crackers","250 grams","August 22, 2027"]},"he":{"contains":["Oat Crackers","250 גרם","22 באוגוסט 2027"]}},
+    {"file":"images/room.jpg","mode":"light","en":{"contains":["Normal light"]},"he":{"contains":["אור רגיל"]}}
+  ]
+}

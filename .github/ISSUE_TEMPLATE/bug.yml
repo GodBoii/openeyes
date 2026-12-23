@@ -1,0 +1,43 @@
+name: Bug
+description: Something does not work, crashes, or cannot be used with a screen reader.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer
+      placeholder: Samsung A54, Android 14
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: Which version?
+      options:
+        - Android app
+        - Web on iPhone or iPad
+        - Web on Android
+        - Web on a computer
+    validations:
+      required: true
+  - type: dropdown
+    id: reader
+    attributes:
+      label: Screen reader
+      options:
+        - None
+        - TalkBack
+        - VoiceOver
+        - NVDA
+        - JAWS
+        - Another one
+    validations:
+      required: false
