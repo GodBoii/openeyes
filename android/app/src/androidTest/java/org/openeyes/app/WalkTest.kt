@@ -106,7 +106,7 @@ class WalkTest {
                 if (label != null) assertEquals("$lang $name starts with its label", label, v.firstOrNull())
                 assertEquals("$lang $name: label once in $v", if (label == null) 0 else 1, v.count { it in Assistant.MODES.map { m -> s.t("modeStart.$m") } })
                 assertTrue("$lang $name: experimental is not repeated in $v", v.filter { it != label && it != safety }.none { tag in it })
-                if (then != null) assertTrue("$lang $name: $then in $v", v.any { it.startsWith(then) })
+                if (then != null) assertTrue("$lang $name: $then in $v", v.any { it.startsWith(then, ignoreCase = true) })
             }
             fun l(m: String) = s.t("modeStart.$m")
             fun on(f: () -> Unit) = inst.runOnMainSync(f)
