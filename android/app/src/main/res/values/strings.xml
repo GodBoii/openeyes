@@ -1,0 +1,2 @@
+<!-- Only launcher shortcuts live here. Every other word comes from web/core/i18n. -->
+<resources><string name="mode_scene">Around me</string><string name="mode_text">Read text</string><string name="mode_money">Money</string></resources>
