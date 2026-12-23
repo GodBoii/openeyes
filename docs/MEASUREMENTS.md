@@ -8,13 +8,14 @@ Numbers from GitHub’s public test machines, on version 0.9.0. Every run repeat
 
 | | Goal | Android, mid-range profile (2 cores, 3 GB) | Android, standard profile (4 cores) | Web, Chromium |
 |---|---|---|---|---|
-| First description after opening, app already installed | under 3 s | 1.9 s | 1.7 s | 1.2 s |
-| First description after choosing a language, very first visit | under 3 s | | 0.7 to 0.8 s | 1.4 to 1.9 s |
+| First description after opening, app already installed | under 3 s | 1.9 s | 1.7 s | 1.0 s |
+| First description after choosing a language, very first visit | under 3 s | | 0.7 to 0.8 s | 1.3 s |
 | One look around while walking, typical / slow | under 2 s | 0.8 / 0.8 s | 0.4 / 0.4 s | about 1 s |
-| Reading starts, page held still | under 2 s | | | Hebrew 0.9 to 1.2 s, English 1.6 s. **Up to 3.1 s** when an earlier reading was still running |
+| Reading starts, page held still | under 2 s | | | Hebrew 0.6 to 0.8 s, English 0.9 to 1.1 s |
 
 - These use fixed pictures in place of the camera, so that every run is the same. With the emulator’s simulated camera the first words come after about 8 seconds, most of it the simulated camera itself starting.
 - The first web visit was measured against a server on the same machine. On a real connection the download of about 90 MB comes on top, once.
+- GitHub gives out faster and slower machines. On a slow one, the web times were up to twice as long.
 - When nothing moves, the models rest and OpenEyes is quiet.
 
 ## Battery
