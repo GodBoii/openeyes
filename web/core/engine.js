@@ -145,11 +145,12 @@ export class Engine {
       const q = up ? flip(quad) : quad, W = Math.hypot(q[2] - q[0], q[3] - q[1]), H = Math.hypot(q[6] - q[0], q[7] - q[1]) || 1;
       const tw = Math.min(1920, Math.max(48, Math.round(W / H * 48 * k / 16) * 16)), r = await this.host.infer('text_rec', q, tw, 48); return ctc(r.index, r.prob);
     };
+    const read = (l, up) => strip(l.quad, up, 1);
     // Latin letters: a wider strip keeps narrow letters apart but can double wide
-    // ones. When a letter is in doubt, look at both widths and keep the surer one.
-    const read = async (l, up) => {
-      const r = await strip(l.quad, up, latin ? 1.3 : 1); if (!latin || !r.text || r.low > 0.96 || (r.text.length > 24 && r.low > 0.6)) return r;
-      let best = r; for (const k of [1.15, 1]) { best = surer(best, await strip(l.quad, up, k)); if (r.text.length > 24) break; } return best;
+    // ones. When a letter is in doubt, look at other widths and keep the surer one.
+    const doubt = async (l, r) => {
+      if (!latin || !r.text || r.low > 0.96 || (r.text.length > 24 && r.low > 0.6)) return r;
+      let best = r; for (const k of [1.3, 1.15]) { best = surer(best, await strip(l.quad, out.flipped, k)); if (r.text.length > 24) break; } return best;
     };
     const refine = async (l, r) => {
       if (!isHebrew(r.text) || !/\d/.test(r.text) || l.words.length < 2) return r;
@@ -164,10 +165,10 @@ export class Engine {
       const m2 = new Map(); let hb = 0, lt = 0; for (const l of probe) { const r = await read(l, true); m2.set(l, r); b += r.conf * Math.min(12, r.text.length); if (isHebrew(r.text)) hb += r.text.length; else lt += r.text.length; }
       if (b > a * 1.12) { out.flipped = true; for (const [l, r] of m2) memo.set(l, r); heb = hb; lat = lt; for (const l of lines) { [l.u0, l.u1, l.v0, l.v1] = [-l.u1, -l.u0, -l.v1, -l.v0]; } }
     }
-    out.rtl = heb > lat; let n = 0; if (lat > heb * 2) { latin = true; memo.clear(); }
+    out.rtl = heb > lat; let n = 0; latin = lat > heb * 2;
     for (const row of readingOrder(lines, out.rtl)) for (const l of row) {
       if (n++ >= max) break;
-      const r = await refine(l, memo.get(l) || await read(l, out.flipped)); if (onLine && onLine.stopped && onLine.stopped()) return out;
+      const r = await refine(l, await doubt(l, memo.get(l) || await read(l, out.flipped))); if (onLine && onLine.stopped && onLine.stopped()) return out;
       if (!plausible(r.text, r.conf)) { if (r.text.length > 3) out.unclear++; continue; }
       const line = { text: r.text, conf: r.conf, low: r.low, h: l.heightPx, quad: l.quad, sure: r.conf >= SURE_TEXT }; out.lines.push(line); if (onLine) onLine(line);
     }

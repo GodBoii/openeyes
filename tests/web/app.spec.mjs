@@ -24,6 +24,11 @@ test('second visit: speaks within three seconds of opening', async ({ page }) =>
   for (let i = 0; i < 3; i++) { await page.reload(); await page.waitForFunction(() => document.querySelector('[data-lang=en]') && window.__openeyes); await page.click('[data-lang=en]'); await page.waitForFunction(() => window.__openeyes.openMs > 0, null, { timeout: 60000 }); all.push(Math.round(await page.evaluate(() => window.__openeyes.openMs))); }
   log(`second visit, first words after opening the page: ${all.join(', ')} ms; ${await page.evaluate(() => JSON.stringify(window.__openeyes.ticks.slice(-1)[0]))}`); if (process.env.CI) expect(Math.min(...all)).toBeLessThan(3000);
 });
+for (const [f, lang, want] of [['letter-he.jpg', 'he', 'עיריית חיפה'], ['letter-en.jpg', 'en', 'Riverside']]) test(`reading starts within two seconds (${lang})`, async ({ page }) => {
+  const s = await open(page, { lang, q: pic(f, 'color') }); await s.start(); await page.waitForFunction(() => window.__openeyes.ticks.slice(-1)[0]?.loads.text_rec, null, { timeout: 120000 }); await page.waitForTimeout(1500); const all = [];
+  for (let i = 0; i < 3; i++) { all.push(Math.round(await page.evaluate(async (w) => { const t = performance.now(); document.querySelector('[data-mode=text]').click(); for (;;) { const x = window.__openeyes.speaker.log.find((y) => y.t > t && y.text.includes(w)); if (x) return x.t - t; await new Promise((r) => setTimeout(r, 20)); } }, want))); await page.click('[data-mode=color]'); await page.waitForTimeout(700); }
+  log(`reading starts (${lang}): ${all.join(', ')} ms`); if (process.env.CI) expect(Math.min(...all)).toBeLessThan(2000);
+});
 test('works offline after the first visit, and starts quickly', async ({ page, context }) => {
   const s = await open(page, { lang: 'he', q: pic('letter-he.jpg', 'text') }); await s.start(); await page.waitForFunction(async () => { const m = Object.values(await (await fetch('../models/models.json')).json()), c = await caches.open('oe-models'); return (await c.keys()).length >= m.length; }, null, { timeout: 120000, polling: 500 });
   await page.evaluate(async () => (await caches.open('oe-shell-dev')).add('/openeyes/__test/letter-he.jpg')); // the camera's stand-in

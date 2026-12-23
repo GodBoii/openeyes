@@ -29,11 +29,14 @@ function model(name) {
     const t = performance.now(), b = await (early[name] || bytes(name)), t2 = performance.now(), s = await ort.InferenceSession.create(b, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); delete early[name]; ready[name] = true; loads[name] = { fetch: Math.round(t2 - t), create: Math.round(performance.now() - t2) }; return s;
   })().catch((e) => { delete sessions[name]; delete early[name]; throw e; });
 }
+// Models run without a pause on this thread. Let a tap on another button in before each one.
+const gate = new MessageChannel(); let open = null; gate.port1.onmessage = () => { const f = open; open = null; if (f) f(); };
+const breathe = () => new Promise((r) => { open = r; gate.port2.postMessage(0); });
 const host = {
   has: (n) => !!ready[n],
   async infer(name, quad, w, h) {
-    const s = await model(name), t = performance.now(), x = sample(pyr, quad, w, h), r = await s.run({ input: new ort.Tensor('float32', x, [1, 3, h, w]) });
-    const d = performance.now() - t, q = timing[name] || (timing[name] = { n: 0, ms: 0 }); q.n++; q.ms += d;
+    const s = await model(name); await breathe(); const t = performance.now(), x = sample(pyr, quad, w, h), r = await s.run({ input: new ort.Tensor('float32', x, [1, 3, h, w]) });
+    const d = performance.now() - t; const q = timing[name] || (timing[name] = { n: 0, ms: 0 }); q.n++; q.ms += d;
     return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.data]));
   },
   async pixels(quad, w, h) { return sample(pyr, quad, w, h, true); },
@@ -69,7 +72,7 @@ self.onmessage = async ({ data: m }) => {
     const L = new Lang(m.lang, m.strings, m.fallback); if (!engine) engine = new Engine(host, L, m.opts); else engine.setLang(L);
     if (m.mode) engine.setMode(m.mode, m.target); running = true; paused = false; loop();
   } else if (!engine) return;
-  else if (m.type === 'mode') { const need = NEEDS[m.mode].filter((n) => !ready[n]); if (need.length) { want = need; lastP = -1; report(); } engine.setMode(m.mode, m.target); } else if (m.type === 'again') engine.again();
+  else if (m.type === 'mode') { const need = NEEDS[m.mode].filter((n) => manifest[n] && !ready[n]); if (need.length) { want = need; lastP = -1; report(); } engine.setMode(m.mode, m.target); } else if (m.type === 'again') engine.again();
   else if (m.type === 'pause') paused = true;
   else if (m.type === 'resume') { paused = false; loop(); } else if (m.type === 'stop') running = false;
   else if (m.type === 'frame') { const f = frameWait; frameWait = null; if (f) f(m.buf ? m : null); } else if (m.type === 'command') post({ type: 'command', command: parseCommand(engine.L, m.text), text: m.text });
