@@ -63,6 +63,7 @@ abstract class SharedAssets : DefaultTask() {
     @TaskAction fun run() {
         val o = out.get().asFile; o.deleteRecursively()
         web.get().dir("core").asFile.copyRecursively(o.resolve("core"))
+        web.get().dir("licenses").asFile.copyRecursively(o.resolve("licenses"))
         web.get().dir("models").asFile.listFiles { f -> f.extension == "onnx" }.orEmpty().forEach { it.copyTo(o.resolve("models/${it.name}")) }
     }
 }

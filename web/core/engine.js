@@ -165,7 +165,7 @@ export class Engine {
     const memo = new Map(), top = readingOrder(lines, false)[0]; let early = null, sure = false;
     if (onLine && top.length === 1) {
       const l = top[0], r = await read(l, false); memo.set(l, r); sure = r.conf > 0.93 && r.text.length >= 6;
-      if (sure) { latin = !isHebrew(r.text); give(l, await refine(l, r.low > 0.8 ? r : await doubt(l, r))); early = l; if (onLine.stopped && onLine.stopped()) return out; }
+      if (sure) { latin = !isHebrew(r.text); give(l, await refine(l, r.low > (/[A-Z]{3}/.test(r.text) ? 0.96 : 0.8) ? r : await doubt(l, r))); early = l; if (onLine.stopped && onLine.stopped()) return out; }
     }
     // Blind users often hold a page upside down. Compare a few lines both ways.
     const probe = [...lines].sort((a, b) => (b.u1 - b.u0) * b.h - (a.u1 - a.u0) * a.h).slice(0, 3); let a = 0, b = 0, heb = 0, lat = 0;
