@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
 import { Lang, side } from '../../web/core/lang.js'; import { phraseFact, groupFacts } from '../../web/core/scene.js'; import { Narrator } from '../../web/core/narrator.js'; import { Finder } from '../../web/core/find.js';
 import { ctc, readingOrder, mergeNumbers, sameText, plausible } from '../../web/core/text.js'; import { findDates, findAmount, parseProduct, phraseExpiry } from '../../web/core/product.js';
-import { describeColor, lightLevel, phraseFaces, phraseMoney } from '../../web/core/sense.js'; import { parseCommand } from '../../web/core/voice.js'; import { split } from '../../web/app/speech.js';
+import { Engine } from '../../web/core/engine.js'; import { describeColor, lightLevel, phraseFaces, phraseMoney } from '../../web/core/sense.js'; import { parseCommand } from '../../web/core/voice.js'; import { split } from '../../web/app/speech.js';
 const S = (c) => JSON.parse(readFileSync(new URL(`../../web/core/i18n/${c}.json`, import.meta.url))), en = new Lang('en', S('en')), he = new Lang('he', S('he'), S('en'));
 const thing = (key, x, dist, sure = true) => ({ key, x, dist, sure, conf: sure ? 0.8 : 0.4, n: 1, area: 0.1, box: [x - 0.1, 0.3, x + 0.1, 0.8] });
 
@@ -46,3 +46,10 @@ test('people, never who', () => { assert.equal(phraseFaces(en, 1, 1), 'One perso
 test('money', () => { const m = (currency, value, kind, sure = true) => ({ currency, value, kind, sure, conf: 0.9 }); assert.equal(phraseMoney(en, [m('ILS', 50, 'note')]), '50 shekel note.'); assert.equal(phraseMoney(he, [m('ILS', 50, 'note')]), 'שטר של 50 שקל.'); assert.equal(phraseMoney(en, [m('USD', 1, 'note')]), 'One dollar bill.'); assert.equal(phraseMoney(en, [m('ILS', 100, 'note', false)]), 'I think this is a 100 shekel note. Please check again.'); assert.match(phraseMoney(en, [m('ILS', 20, 'note'), m('ILS', 0.5, 'coin')]), /Total: 20 shekels and 50 agorot/); assert.match(phraseMoney(he, [m('ILS', 2, 'coin')]), /מטבע של שני שקלים/); });
 test('voice commands', () => { for (const [L, s, t, v] of [[en, 'find the door', 'find', 'door'], [en, 'Where are my keys? find keys', 'find', 'key'], [en, 'read this', 'mode', 'text'], [en, 'stop', 'action', 'stop'], [he, 'חפש את הדלת', 'find', 'door'], [he, 'תקרא', 'mode', 'text'], [he, 'איפה המפתחות', 'find', 'key'], [he, 'כסף', 'mode', 'money'], [he, 'שוב', 'action', 'repeat']]) assert.deepEqual(parseCommand(L, s), { type: t, value: v }, s); assert.equal(parseCommand(en, 'blue elephant'), null); });
 test('long speech is cut at natural places', () => { assert.ok(split('word '.repeat(200)).every((x) => x.length <= 171)); assert.deepEqual(split('One. Two!'), ['One.', 'Two!']); });
+
+test('a tap on another button drops the look in progress', async () => {
+  let runs = 0; const said = [];
+  const host = { pixels: async () => new Float32Array(1728).fill(120).map((v, i) => v + i % 40), emit: (e) => { if (e.type === 'say') said.push(e.text); }, infer: async () => { runs++; e.setMode('light'); return {}; } };
+  const e = new Engine(host, en); e.setMode('text');
+  assert.equal(await e.tick(1000, { frame: { w: 640, h: 480 } }), 0); assert.equal(runs, 1); assert.deepEqual(said, []);
+});
