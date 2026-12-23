@@ -17,10 +17,11 @@ export function ctc(index, prob) {
 }
 
 /** The surer of two readings. A lost letter is the more common mistake, so a longer
- *  reading wins when nearly as sure; a doubled letter does not count as longer. */
+ *  reading wins when nearly as sure. Doubled capitals are usually one wide letter read
+ *  twice, doubled small letters ("floor") are usually real. */
 export function surer(a, b) {
-  const v = (x) => x.conf + x.low * 0.1, n = (x) => x.text.replace(/(.)\1+/g, '$1').length;
-  return v(b) - v(a) + (n(b) > n(a) ? 0.06 : n(b) < n(a) ? -0.06 : 0) > 0 ? b : a;
+  const v = (x) => x.conf + x.low * 0.1, n = (x) => x.text.replace(/(.)\1+/g, '$1').length, dbl = (x) => (x.text.match(/([a-z])\1/g) || []).length;
+  return v(b) - v(a) + (n(b) > n(a) ? 0.06 : n(b) < n(a) ? -0.06 : 0.03 * Math.sign(dbl(b) - dbl(a))) > 0 ? b : a;
 }
 
 /** Text map -> tilted word boxes -> lines. Coordinates come back in frame pixels. */

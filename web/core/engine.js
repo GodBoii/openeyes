@@ -149,7 +149,7 @@ export class Engine {
     // Latin letters: a wider strip keeps narrow letters apart but can double wide
     // ones. When a letter is in doubt, look at other widths and keep the surer one.
     const doubt = async (l, r) => {
-      if (!latin || !r.text || r.low > 0.96 || (r.text.length > 24 && r.low > 0.6)) return r;
+      if (!latin || !r.text || r.low > 0.96 || (r.text.length > 24 && r.low > 0.9)) return r;
       let best = r; for (const k of [1.3, 1.15]) { best = surer(best, await strip(l.quad, out.flipped, k)); if (r.text.length > 24) break; } return best;
     };
     const refine = async (l, r) => {
@@ -157,20 +157,29 @@ export class Engine {
       const ws = [...l.words].sort((a, b) => b.u1 - a.u1); if (out.flipped) ws.reverse(); // rightmost word first
       const wr = []; for (const w of ws) wr.push(await strip(w.quad, out.flipped, 1.15)); return mergeNumbers(r, wr);
     };
+    const give = (l, r) => {
+      if (!plausible(r.text, r.conf)) { if (r.text.length > 3) out.unclear++; return; }
+      const line = { text: r.text, conf: r.conf, low: r.low, h: l.heightPx, quad: l.quad, sure: r.conf >= SURE_TEXT }; out.lines.push(line); if (onLine) onLine(line);
+    };
+    // A clear first line proves that the page is upright: say it right away.
+    const memo = new Map(), top = readingOrder(lines, false)[0]; let early = null, sure = false;
+    if (onLine && top.length === 1) {
+      const l = top[0], r = await read(l, false); memo.set(l, r); sure = r.conf > 0.93 && r.text.length >= 6;
+      if (sure) { latin = !isHebrew(r.text); give(l, await refine(l, await doubt(l, r))); early = l; if (onLine.stopped && onLine.stopped()) return out; }
+    }
     // Blind users often hold a page upside down. Compare a few lines both ways.
-    const probe = [...lines].sort((a, b) => (b.u1 - b.u0) * b.h - (a.u1 - a.u0) * a.h).slice(0, 3), memo = new Map(); let a = 0, b = 0, heb = 0, lat = 0;
-    for (const l of probe) { const r = await read(l, false); memo.set(l, r); a += r.conf * Math.min(12, r.text.length); if (isHebrew(r.text)) heb += r.text.length; else lat += r.text.length; }
-    const up = a / probe.reduce((s, l) => s + Math.min(12, Math.max(1, memo.get(l).text.length)), 0) < 0.85;
+    const probe = [...lines].sort((a, b) => (b.u1 - b.u0) * b.h - (a.u1 - a.u0) * a.h).slice(0, 3); let a = 0, b = 0, heb = 0, lat = 0;
+    for (const l of probe) { const r = memo.get(l) || await read(l, false); memo.set(l, r); a += r.conf * Math.min(12, r.text.length); if (isHebrew(r.text)) heb += r.text.length; else lat += r.text.length; }
+    const up = !sure && a / probe.reduce((s, l) => s + Math.min(12, Math.max(1, memo.get(l).text.length)), 0) < 0.85;
     if (up) {
       const m2 = new Map(); let hb = 0, lt = 0; for (const l of probe) { const r = await read(l, true); m2.set(l, r); b += r.conf * Math.min(12, r.text.length); if (isHebrew(r.text)) hb += r.text.length; else lt += r.text.length; }
       if (b > a * 1.12) { out.flipped = true; for (const [l, r] of m2) memo.set(l, r); heb = hb; lat = lt; for (const l of lines) { [l.u0, l.u1, l.v0, l.v1] = [-l.u1, -l.u0, -l.v1, -l.v0]; } }
     }
     out.rtl = heb > lat; let n = 0; latin = lat > heb * 2;
     for (const row of readingOrder(lines, out.rtl)) for (const l of row) {
-      if (n++ >= max) break;
+      if (n++ >= max) break; if (l === early) continue;
       const r = await refine(l, await doubt(l, memo.get(l) || await read(l, out.flipped))); if (onLine && onLine.stopped && onLine.stopped()) return out;
-      if (!plausible(r.text, r.conf)) { if (r.text.length > 3) out.unclear++; continue; }
-      const line = { text: r.text, conf: r.conf, low: r.low, h: l.heightPx, quad: l.quad, sure: r.conf >= SURE_TEXT }; out.lines.push(line); if (onLine) onLine(line);
+      give(l, r);
     }
     return out;
   }
