@@ -425,6 +425,7 @@
  },
  "money": {
   "none": "I don't see money. Hold one banknote flat, about twenty centimeters from the camera.",
+  "unknown": "I see money, but I can't tell how much. Turn it over, or hold it flat and closer.",
   "ILS": {
    "note": "{v} shekel note",
    "coin": "{v} shekel coin",

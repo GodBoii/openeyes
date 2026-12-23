@@ -229,7 +229,7 @@ export class Engine {
     const o = await this.host.infer('money', MONEY_SPEC.quad ? MONEY_SPEC.quad(ctx.frame) : rect(0, 0, ctx.frame.w, ctx.frame.h), MONEY_SPEC.w || MONEY_SPEC.size, MONEY_SPEC.h || MONEY_SPEC.size); if (token !== this.token) return 0;
     this.hist.push(decodeMoney(o, ctx.frame)); if (this.hist.length > 4) this.hist.shift();
     const list = mergeMoney(this.hist); this.host.emit({ type: 'boxes', boxes: list.filter((m) => m.box).map((m) => ({ box: [m.box[0], m.box[1], m.box[0] + m.box[2], m.box[1] + m.box[3]], label: String(m.value), sure: m.sure })) });
-    if (!list.length) { if (this.n > 3) this.cand = ''; if (now - this.sayAt > 6000 && this.n > 3 && !ctx.speaking) { this.sayAt = now; this.sayKey = ''; this.say(phraseMoney(this.L, [])); } return 120; }
+    if (!list.length) { if (this.n > 3) this.cand = ''; if (now - this.sayAt > 6000 && this.n > 3 && !ctx.speaking) { this.sayAt = now; this.sayKey = ''; this.say(mergeMoney(this.hist, { unknown: true }).length ? this.L.t('money.unknown') : phraseMoney(this.L, [])); } return 120; }
     const key = list.map((m) => m.currency + m.value + m.kind + m.sure).sort().join('|'); if (this.settle(key, phraseMoney(this.L, list), now, ctx, 900)) this.host.emit({ type: 'haptic', level: 0.6, once: true });
     return 120;
   }

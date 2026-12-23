@@ -7,7 +7,7 @@
   "description": "Development tools only. The website in web/ needs no build step.",
   "scripts": {
     "serve": "node tools/serve.mjs",
-    "test": "node --test tests/unit/core.test.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
     "test:images": "node tests/images.mjs",
     "test:web": "playwright test -c tests/web"
   },

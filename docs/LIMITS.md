@@ -7,7 +7,9 @@ OpenEyes helps you understand what is around you. **It does not replace a cane, 
 - **Doors are hard.** Many are announced with “I think”.
 - **Stairs up or down** is said only when the picture makes it clear. Often it says just “stairs”.
 - **Handwriting** is not supported. Curved, very faint or decorated print can be misread. When print is faint, OpenEyes tells you that words may be missing.
-- **Money** is a helper, not a check for fake notes. Worn, folded or half-covered money can be missed.
+- **Money** is a helper, not a check for fake notes. Worn, folded or half-covered money can be missed, and foreign notes can be taken for ours, as a guess.
+- **Shekel notes have hardly been tested on real photos.** We found only one real photo of current notes with a free license. The rest of what the model knows comes from official images placed in made-up scenes. Please [tell us](https://github.com/office212/openeyes/issues/new?template=wrong-description.yml) how it does with yours.
+- **Coins are weak.** Many look alike to a camera. Expect “I think”, or no answer. [Measurements](../tools/money/REPORT.md).
 - **Expiry dates** are read from print. Dotted or embossed dates may not be found. For medicine and allergies, ask a person.
 - **White in shade looks gray** to a camera, so OpenEyes says “white or light gray”.
 - **Faces:** it tells that there is a face, where, and if there is a smile. It never says who it is, and has no way to know.

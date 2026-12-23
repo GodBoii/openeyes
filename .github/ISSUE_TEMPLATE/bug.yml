@@ -33,7 +33,7 @@ body:
     attributes:
       label: Screen reader
       options:
-        - None
+        - No screen reader
         - TalkBack
         - VoiceOver
         - NVDA

@@ -15,6 +15,6 @@ export const HEIGHTS = {"person": 1.65, "door": 2.0, "chair": 0.9, "couch": 0.85
 
 /** Things offered in Find mode, most useful first. */
 export const FINDABLE = ['door', 'chair', 'cup', 'key', 'stairs', 'phone', 'person', 'table', 'bottle', 'bag',
-  'glasses', 'wallet', 'remote', 'couch', 'bed', 'toilet', 'sink', 'trash', 'fridge', 'door_handle', 'shoes',
+  'glasses', 'wallet', 'remote', 'couch', 'bed', 'toilet', 'sink', 'trash', 'fridge', 'shoes',
   'book', 'laptop', 'outlet', 'umbrella', 'backpack', 'suitcase', 'knife', 'fork', 'spoon', 'plate', 'bowl',
   'scissors', 'towel', 'clock', 'dog', 'bench', 'bus'];

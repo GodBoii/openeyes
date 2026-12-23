@@ -81,9 +81,11 @@ def main():
             if a % 3200 == 0: print('feat', a, N, round(time.time() - t), flush=True)
         import pickle; pickle.dump(T, open(fp + '.pkl', 'wb')); open(fp + '.done', 'w').close()
     import pickle; T = pickle.load(open(fp + '.pkl', 'rb'))
-    h = Head(); print('params', sum(p.numel() for p in h.parameters())); EP = int(os.environ.get("EPOCHS", 9)); bs = 32; it = 0
+    h = Head()
+    if os.environ.get('INIT'): h.load_state_dict(torch.load(os.environ['INIT'], weights_only=True))
+    print('params', sum(p.numel() for p in h.parameters())); EP = int(os.environ.get("EPOCHS", 9)); bs = 32; it = 0
     o = torch.optim.AdamW(h.parameters(), 2e-3, weight_decay=.02); tot = EP * (N // bs)
-    sc = torch.optim.lr_scheduler.OneCycleLR(o, 2.5e-3, total_steps=tot, pct_start=.1); t = time.time(); L = [0, 0]
+    sc = torch.optim.lr_scheduler.OneCycleLR(o, float(os.environ.get('LR', 2.5e-3)), total_steps=tot, pct_start=.1); t = time.time(); L = [0, 0]
     for e in range(EP):
         st = r.permutation(N // bs) * bs
         for a in st:

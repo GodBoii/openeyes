@@ -48,6 +48,9 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew --console=plain :app:assembleRelease
+      - name: Release notes exist
+        if: ${{ !inputs.check_only }}
+        run: test -s "docs/releases/${GITHUB_REF_NAME#v}.md" || { echo "::error::write docs/releases/${GITHUB_REF_NAME#v}.md first"; exit 1; }
       - name: Verify and name
         if: ${{ !inputs.check_only }}
         run: |
@@ -65,4 +68,4 @@ jobs:
       - name: Publish
         if: ${{ !inputs.check_only }}
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "OpenEyes ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "OpenEyes ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/${GITHUB_REF_NAME#v}.md" --verify-tag

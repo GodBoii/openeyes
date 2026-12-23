@@ -222,6 +222,6 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
         val LANGUAGES = listOf("he", "en")
         val MODES = listOf("scene", "text", "money", "find", "product", "color", "light", "face")
         private val FIRST = listOf("objects", "seg"); private val REST = listOf("depth", "text_det", "text_rec", "money", "faces", "expression")
-        val THINGS = listOf("door", "chair", "cup", "key", "stairs", "phone", "person", "table", "bottle", "bag", "glasses", "wallet", "remote", "couch", "bed", "toilet", "sink", "trash", "fridge", "door_handle", "shoes", "book", "laptop", "outlet", "umbrella", "backpack", "suitcase", "knife", "fork", "spoon", "plate", "bowl", "scissors", "towel", "clock", "dog", "bench", "bus")
+        val THINGS = listOf("door", "chair", "cup", "key", "stairs", "phone", "person", "table", "bottle", "bag", "glasses", "wallet", "remote", "couch", "bed", "toilet", "sink", "trash", "fridge", "shoes", "book", "laptop", "outlet", "umbrella", "backpack", "suitcase", "knife", "fork", "spoon", "plate", "bowl", "scissors", "towel", "clock", "dog", "bench", "bus")
     }
 }
