@@ -9,7 +9,7 @@ shares the backbone, so it costs almost nothing at run time.
 import sys, os, time, math, numpy as np, torch, torch.nn as nn, torch.nn.functional as F, cv2, pandas as pd
 from unittest.mock import MagicMock
 W, CK, EV, OUT = sys.argv[1:5]
-torch.set_num_threads(2); cv2.setNumThreads(1)
+torch.set_num_threads(int(os.environ.get("THREADS", 2))); cv2.setNumThreads(1)
 sys.path.insert(0, EV)
 for k in ('onnxsim', 'torchpack', 'wandb'):
     try: __import__(k)
@@ -81,7 +81,7 @@ def main():
             if a % 3200 == 0: print('feat', a, N, round(time.time() - t), flush=True)
         import pickle; pickle.dump(T, open(fp + '.pkl', 'wb')); open(fp + '.done', 'w').close()
     import pickle; T = pickle.load(open(fp + '.pkl', 'rb'))
-    h = Head(); print('params', sum(p.numel() for p in h.parameters())); EP = 9; bs = 32; it = 0
+    h = Head(); print('params', sum(p.numel() for p in h.parameters())); EP = int(os.environ.get("EPOCHS", 9)); bs = 32; it = 0
     o = torch.optim.AdamW(h.parameters(), 2e-3, weight_decay=.02); tot = EP * (N // bs)
     sc = torch.optim.lr_scheduler.OneCycleLR(o, 2.5e-3, total_steps=tot, pct_start=.1); t = time.time(); L = [0, 0]
     for e in range(EP):

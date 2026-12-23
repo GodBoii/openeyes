@@ -46,7 +46,7 @@ class WalkTest {
     @Before fun fresh() {
         App.frames = { StillSource(inst.context) }
         // The Assistant outlives a test, so clear through it: exactly the state after installation.
-        inst.runOnMainSync { a.stop(); a.prefs.language = ""; a.prefs.safetySaid = false; a.prefs.tutorialOffered = false; a.said.clear(); a.failures.clear() }
+        inst.runOnMainSync { a.choose("scene"); a.stop(); a.prefs.language = ""; a.prefs.safetySaid = false; a.prefs.tutorialOffered = false; a.said.clear(); a.failures.clear() }
         // The permission is not needed for still pictures; nothing here opens the camera.
         act = ActivityScenario.launch(MainActivity::class.java)
     }
@@ -113,13 +113,19 @@ class WalkTest {
      * are measured and converted with a stated power figure. Not a phone reading.
      */
     @Test fun measures() {
-        StillSource.picture = "images/room.jpg"; press("English"); waitSaid("scene"); a.looks.clear()
-        val c0 = Process.getElapsedCpuTime(); val t0 = SystemClock.elapsedRealtime(); SystemClock.sleep(30_000)
-        val cpu = (Process.getElapsedCpuTime() - c0) / 1000.0; val wall = (SystemClock.elapsedRealtime() - t0) / 1000.0; val looks = a.looks.toList().sorted()
-        val cores = cpu / wall; val watts = 1.3 + cores * 0.75 // screen, camera and base 1.3 W; 0.75 W per busy mid-range core
-        note("scene_look_ms_median", looks[looks.size / 2]); note("scene_look_ms_p90", looks[looks.size * 9 / 10]); note("busy_cores", cores); note("battery_percent_per_hour_estimate", watts / 18.5 * 100); note("battery_note", "ESTIMATE from CPU time: (1.3 W + 0.75 W per busy core) of an 18.5 Wh (5000 mAh) battery")
+        StillSource.picture = "images/room.jpg"; press("English"); waitSaid("scene"); val first = a.said.first { it.mode == "scene" }.atMs
+        note("first_description_ms", a.firstDescriptionMs); check(first > 0)
+        note("battery_note", "ESTIMATE from CPU time: (1.3 W for screen, camera and base + 0.75 W per busy core, assuming that a mid-range phone core is half as fast as this computer) of an 18.5 Wh (5000 mAh) battery")
+        // Held still the models rest; walking around they never do. The second one is the worst case.
+        for ((name, pictures) in listOf("still" to emptyList(), "walking" to listOf("images/room.jpg", "images/terrace.jpg", "images/stairs-up.jpg", "images/cup.jpg"))) {
+            StillSource.moving = pictures; SystemClock.sleep(1500); a.looks.clear(); a.models.spent.clear()
+            val c0 = Process.getElapsedCpuTime(); val t0 = SystemClock.elapsedRealtime(); SystemClock.sleep(30_000)
+            val cores = (Process.getElapsedCpuTime() - c0).toDouble() / (SystemClock.elapsedRealtime() - t0); val looks = a.looks.toList().sorted(); val percent = (1.3 + minOf(cores * 2, 4.0) * 0.75) / 18.5 * 100
+            note("${name}_look_ms_median", looks[looks.size / 2]); note("${name}_look_ms_p90", looks[looks.size * 9 / 10]); note("${name}_looks_in_30_s", looks.size); note("${name}_busy_cores", cores); note("${name}_battery_percent_per_hour_estimate", percent)
+            assertTrue("$name: a look takes ${looks[looks.size * 9 / 10]} ms", looks[looks.size * 9 / 10] < 2000); assertTrue("$name: battery estimate $percent% per hour", percent <= 25)
+        }
+        StillSource.moving = emptyList()
         note("memory_mb", Debug.getPss() / 1024); note("cpu_cores", Runtime.getRuntime().availableProcessors()); a.models.spent.forEach { (k, v) -> note("model_${k}_ms_mean", v[0] / maxOf(1, v[1])) }
         note("network", android.provider.Settings.Global.getInt(app.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0).let { if (it == 1) "airplane mode" else "on" })
-        assertTrue("scene looks take ${looks[looks.size / 2]} ms", looks[looks.size / 2] < if (strict) 2000 else 4000)
     }
 }

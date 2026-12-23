@@ -125,7 +125,7 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
             val f = source.next(); if (f == null) { core.drain(); continue }
             val a = f.w.toFloat() / f.h; if (a != aspect) main.launch { aspect = a }
             val t = SystemClock.elapsedRealtime()
-            val rest = try { core.tick(t, f, speaker.speaking, lux) } catch (e: CancellationException) { throw e } catch (e: Exception) { failed(e); 1500L }
+            val rest = try { core.tick(t, f, speaker.speaking, lux.takeIf { source.needsCamera }) } catch (e: CancellationException) { throw e } catch (e: Exception) { failed(e); 1500L }
             val ms = SystemClock.elapsedRealtime() - t; looks.add(ms); if (looks.size > 500) looks.removeAt(0)
             Log.i(TAG, "look mode=$mode ms=$ms")
             delay(rest.coerceIn(0, 3000))

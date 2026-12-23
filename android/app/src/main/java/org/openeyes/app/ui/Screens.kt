@@ -114,7 +114,7 @@ fun MainScreen(a: Assistant, preview: PreviewView?, listen: () -> Unit, settings
                     IconAction(R.drawable.ic_languages, s.t("ui.installVoice"), on = true) { installVoice(ctx) }
                 }
                 Message(a, Modifier.weight(1f))
-                if (!a.prefs.tutorialOffered && a.message.isNotEmpty()) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                if (!a.prefs.tutorialOffered && !a.voiceMissing && a.message.isNotEmpty()) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
                     BigButton(s.t("ui.tutorial"), Modifier.weight(1f), R.drawable.ic_play) { a.tutorial() }
                     IconAction(R.drawable.ic_x, s.t("ui.skip")) { a.prefs.tutorialOffered = true }
                 }
