@@ -1,8 +1,7 @@
-import { test, expect } from '@playwright/test'; import AxeBuilder from '@axe-core/playwright'; import { mkdirSync, appendFileSync } from 'node:fs';
-const log = (s) => { mkdirSync('/tmp/oe', { recursive: true }); appendFileSync('/tmp/oe/web.txt', s + '\n'); console.log(s); };
+import { test, expect, log } from './base.mjs'; import AxeBuilder from '@axe-core/playwright';
 const said = (p) => p.evaluate(() => window.__openeyes.speaker.log.map((x) => x.text));
 async function open(page, { q = '', lang = 'en' } = {}) {
-  const errors = []; page.on('pageerror', (e) => errors.push(e.message)); const foreign = []; page.on('request', (r) => { if (!r.url().startsWith('http://localhost:8090/') && !/^(blob|data):/.test(r.url())) foreign.push(r.url()); });
+  const home = new URL(test.info().project.use.baseURL).origin, errors = []; page.on('pageerror', (e) => errors.push(e.message)); const foreign = []; page.on('request', (r) => { if (!r.url().startsWith(home + '/') && !/^(blob|data):/.test(r.url())) foreign.push(r.url()); });
   await page.goto('app/' + q); await page.waitForFunction(() => self.crossOriginIsolated && document.querySelector('[data-lang]') && window.__openeyes); await page.waitForTimeout(300);
   return { errors, foreign, start: async () => { await page.click(`[data-lang=${lang}]`); await page.waitForFunction(() => window.__openeyes.firstMs > 0, null, { timeout: 120000 }); } };
 }

@@ -1,6 +1,5 @@
 // What is really spoken when a mode is entered. A quick stand-in voice records every utterance that starts.
-import { test, expect } from '@playwright/test'; import { readFileSync, mkdirSync, appendFileSync } from 'node:fs';
-const log = (s) => { mkdirSync('/tmp/oe', { recursive: true }); appendFileSync('/tmp/oe/web.txt', s + '\n'); console.log(s); };
+import { test, expect, log } from './base.mjs'; import { readFileSync } from 'node:fs';
 const S = Object.fromEntries(['en', 'he'].map((l) => [l, JSON.parse(readFileSync(new URL(`../../web/core/i18n/${l}.json`, import.meta.url)))])), MODES = Object.keys(S.en.modes);
 const voice = () => {
   const heard = window.__heard = []; let now = null;

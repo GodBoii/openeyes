@@ -51,7 +51,7 @@ jobs:
       - name: Record a fake camera
         run: |
           sudo apt-get install -y -q ffmpeg >/dev/null
-          ffmpeg -v error -y -loop 1 -i testdata/images/room.jpg -t 2 -r 10 -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720" -q:v 3 /tmp/oe-cam.mjpeg
-      - run: npx playwright test -c tests/web --shard=${{ matrix.part }}
+          ffmpeg -v error -y -loop 1 -i testdata/images/room.jpg -t 2 -r 10 -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720" -q:v 3 "$RUNNER_TEMP/oe-cam.mjpeg"
+      - run: OE_CAM="$RUNNER_TEMP/oe-cam.mjpeg" OE_RUN_DIR="$RUNNER_TEMP/oe" npx playwright test -c tests/web --shard=${{ matrix.part }}
       - if: always()
-        run: (echo '```'; cat /tmp/oe/web.txt; echo '```') >> "$GITHUB_STEP_SUMMARY" || true
+        run: (echo '```'; cat "$RUNNER_TEMP/oe/web.txt"; echo '```') >> "$GITHUB_STEP_SUMMARY" || true
