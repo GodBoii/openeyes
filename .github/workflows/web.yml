@@ -7,6 +7,9 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip # its installer fetches a GPU package that we do not use
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
 jobs:
   core:
     name: Core logic, languages, forms
