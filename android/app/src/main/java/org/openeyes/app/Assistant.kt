@@ -27,6 +27,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.openeyes.app.core.Core
@@ -96,8 +97,11 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
     init {
         // Warm up while the language question is on screen, so the first answer is quick.
         if (warmUp) scope.launch {
-            core.start()
-            (FIRST + REST).forEach { n -> runCatching { models.load(n) }.onFailure { Log.w(TAG, "model $n: ${it.message}") } }
+            models.expect(REST)
+            // Two at a time: what the first description needs, then everything else.
+            val first = FIRST.map { n -> launch { runCatching { models.load(n) } } }
+            core.start(); first.joinAll()
+            REST.forEach { n -> runCatching { models.open(n) }.onFailure { Log.w(TAG, "model $n: ${it.message}") } }
         }
         speaker.speed = prefs.speed
         if (prefs.language.isNotEmpty()) applyLanguage(prefs.language)
@@ -217,7 +221,7 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
         const val TAG = "OpenEyes"
         val LANGUAGES = listOf("he", "en")
         val MODES = listOf("scene", "text", "money", "find", "product", "color", "light", "face")
-        private val FIRST = listOf("objects", "seg", "depth"); private val REST = listOf("text_det", "text_rec", "money", "faces", "expression")
+        private val FIRST = listOf("objects", "seg"); private val REST = listOf("depth", "text_det", "text_rec", "money", "faces", "expression")
         val THINGS = listOf("door", "chair", "cup", "key", "stairs", "phone", "person", "table", "bottle", "bag", "glasses", "wallet", "remote", "couch", "bed", "toilet", "sink", "trash", "fridge", "door_handle", "shoes", "book", "laptop", "outlet", "umbrella", "backpack", "suitcase", "knife", "fork", "spoon", "plate", "bowl", "scissors", "towel", "clock", "dog", "bench", "bus")
     }
 }

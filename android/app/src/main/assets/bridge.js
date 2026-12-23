@@ -13,12 +13,14 @@ function drain() {
     const c = __command(); if (!c) return;
     const m = JSON.parse(c);
     if (m.type === 'lang') { const L = makeLang(m.code, __text(`core/i18n/${m.code}.json`), __text('core/i18n/en.json')); if (engine) engine.setLang(L); else engine = new Engine(host, L, m.today ? { today: new Date(m.today) } : {}); }
+    else if (!engine) continue; // nothing to change before a language is chosen
     else if (m.type === 'mode') engine.setMode(m.mode, m.target || undefined);
     else if (m.type === 'again') engine.again();
     else if (m.type === 'phrase') emit({ type: 'command', phrase: m.phrase, result: parseCommand(engine.L, m.phrase) });
   }
 }
 const host = {
+  has: (name) => __has(name), // still opening? Describe without it for now
   async infer(name, quad, w, h) {
     drain();
     const flat = __infer(name, JSON.stringify(quad), w, h), out = {}; // [name, type, bytes, name, type, bytes, ...]

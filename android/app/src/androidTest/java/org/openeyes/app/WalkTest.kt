@@ -52,7 +52,9 @@ class WalkTest {
     }
     @After fun close() { act.close() }
 
-    private fun find(label: String) = hasClickAction() and (hasContentDescription(label, substring = true) or hasText(label))
+    private fun find(label: String) = hasClickAction() and (starts(label) or hasText(label))
+    /** A button is read as its name and then a hint; only the name counts. */
+    private fun starts(label: String) = SemanticsMatcher("is called $label") { n -> n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it == label || it.startsWith("$label,") || it.startsWith("$label.") || it.startsWith("$label ") || it.startsWith("$label:") } == true }
     private fun press(label: String, scroll: Boolean = false) { val n = rule.onAllNodes(find(label)).onFirst(); if (scroll) n.performScrollTo(); n.performClick(); rule.waitForIdle() }
     private fun shot(name: String) {
         rule.waitForIdle(); File(out, "$name.png").outputStream().use { rule.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }

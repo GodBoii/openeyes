@@ -8,8 +8,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.ConcurrentHashMap
 
-/** Loads models once and runs them. [open] returns the bytes of models/<name>.onnx. */
-class Models(private val threads: Int, private val open: (String) -> ByteBuffer) : AutoCloseable {
+/** Loads models once and runs them. [bytes] returns the bytes of models/<name>.onnx. */
+class Models(private val threads: Int, private val bytes: (String) -> ByteBuffer) : AutoCloseable {
     private val env = OrtEnvironment.getEnvironment("openeyes")
     private val sessions = HashMap<String, OrtSession>()
     private val locks = ConcurrentHashMap<String, Any>()
@@ -17,6 +17,12 @@ class Models(private val threads: Int, private val open: (String) -> ByteBuffer)
 
     /** Total milliseconds and runs per model, for the measured report. */
     val spent = ConcurrentHashMap<String, LongArray>()
+
+    private val opening = ConcurrentHashMap.newKeySet<String>()
+    /** Announce models that will be opened in the background; until then [ready] is false. */
+    fun expect(names: List<String>) { opening.addAll(names) }
+    fun ready(name: String) = name !in opening
+    fun open(name: String) = try { load(name); Unit } finally { opening.remove(name) }
 
     fun load(name: String): OrtSession {
         synchronized(sessions) { sessions[name]?.let { return it } }
@@ -26,7 +32,7 @@ class Models(private val threads: Int, private val open: (String) -> ByteBuffer)
                 o.setIntraOpNumThreads(threads); o.setInterOpNumThreads(1)
                 // Idle workers must sleep, not spin: spinning drains the battery.
                 o.addConfigEntry("session.intra_op.allow_spinning", "0")
-                env.createSession(open(name), o)
+                env.createSession(bytes(name), o)
             }
             synchronized(sessions) { sessions[name] = s }
             return s

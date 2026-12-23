@@ -47,6 +47,7 @@ class Core(private val text: (String) -> String, private val models: Models, pri
         q.function("__command") { commands.poll() ?: "" }
         q.function("__text") { a -> text(a[0] as String) }
         q.function("__infer") { a -> models.run(a[0] as String, picture, quad(a[1]), int(a[2]), int(a[3])) }
+        q.function("__has") { a -> models.ready(a[0] as String) }
         q.function("__pixels") { a -> picture.bytes(quad(a[0]), int(a[1]), int(a[2])) }
         q.evaluate<Any?>(text("bridge.js"), "bridge.js", asModule = true)
         js = q
