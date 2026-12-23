@@ -20,7 +20,10 @@ import kotlin.math.sin
 /** The phone's own offline speech engine. */
 class Speaker(private val context: Context, private val onVoice: (Boolean) -> Unit) {
     private val pending = ConcurrentHashMap.newKeySet<String>(); private val ids = AtomicInteger()
-    @Volatile private var ready = false; private var early = ArrayList<Triple<String, Boolean, String?>>()
+    @Volatile private var ready = false; private class Waiting(val text: String, val add: Boolean, val locale: String?, val label: Boolean)
+    private var early = ArrayList<Waiting>()
+    /** The name and warning of a mode, while they are being said. They are heard to the end, unless the user presses something. */
+    @Volatile private var label: String? = null
     private var tag = "en-US"
     var speed = 1f
         set(v) { field = v; if (ready) tts.setSpeechRate(v) }
@@ -37,7 +40,7 @@ class Speaker(private val context: Context, private val onVoice: (Boolean) -> Un
             override fun onStop(id: String?, interrupted: Boolean) = done(id)
         })
         tts.setSpeechRate(speed); language(tag)
-        val q = early; early = ArrayList(); q.forEach { say(it.first, it.second, it.third) }
+        val q = early; early = ArrayList(); q.forEach { say(it.text, it.add, it.locale, it.label) }
     }
     private fun done(id: String?) { if (id != null) pending.remove(id) }
 
@@ -51,17 +54,18 @@ class Speaker(private val context: Context, private val onVoice: (Boolean) -> Un
 
     /** @param add queue behind what is being said, instead of replacing it */
     @Synchronized
-    fun say(text: String, add: Boolean = false, locale: String? = null) {
+    fun say(text: String, add: Boolean = false, locale: String? = null, label: Boolean = false) {
         if (text.isBlank()) return
-        if (!ready) { if (!add) early.clear(); early.add(Triple(text, add, locale)); return }
+        if (!ready) { if (!add) early.removeAll { !it.label || label }; early.add(Waiting(text, add, locale, label)); return }
+        val behind = add || (!label && this.label.let { it != null && it in pending })
         if (locale != null && locale != tag) tts.language = Locale.forLanguageTag(locale)
-        if (!add) pending.clear()
-        val id = "u${ids.incrementAndGet()}"; pending.add(id)
-        val ok = tts.speak(text, if (add) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH, Bundle(), id)
+        if (!behind) pending.clear()
+        val id = "u${ids.incrementAndGet()}"; pending.add(id); if (label) this.label = id
+        val ok = tts.speak(text, if (behind) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH, Bundle(), id)
         if (ok != TextToSpeech.SUCCESS) done(id)
         if (locale != null && locale != tag) tts.language = Locale.forLanguageTag(tag)
     }
-    fun stop() { early.clear(); if (ready) tts.stop(); pending.clear() }
+    fun stop() { early.clear(); label = null; if (ready) tts.stop(); pending.clear() }
     fun close() { stop(); tts.shutdown() }
 }
 

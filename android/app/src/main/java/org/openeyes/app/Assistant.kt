@@ -83,10 +83,14 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
     /** True while a settings page is open: no describing over someone who is choosing. */
     @Volatile var away = false
     private var started = 0L
+    /** Nothing was described since the app came to the front: work on the first answer while the mode is still being named. */
+    @Volatile private var fresh = false
 
     /** Everything said since launch, with the time; read by tests and never stored. */
     class Said(val text: String, val atMs: Long, val mode: String)
     val said = CopyOnWriteArrayList<Said>()
+    /** The last things sent to the voice, labels and buttons included; read by tests and never stored. */
+    val voiced = CopyOnWriteArrayList<String>()
     /** Modes in which a look failed; tests expect none. */
     val failures = CopyOnWriteArrayList<String>()
     private var failedAt = -10_000L
@@ -114,7 +118,7 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
     // --- looking -------------------------------------------------------------
     fun start(owner: LifecycleOwner, preview: PreviewView?) {
         if (loop?.isActive == true) return
-        started = SystemClock.elapsedRealtime(); running = true
+        started = SystemClock.elapsedRealtime(); running = true; fresh = true; enter()
         sensors?.getDefaultSensor(Sensor.TYPE_LIGHT)?.let { sensors.registerListener(light, it, SensorManager.SENSOR_DELAY_NORMAL) }
         loop = main.launch {
             runCatching { source.start(owner, preview) }.onFailure { if (it is CancellationException) throw it; Log.e(TAG, "camera", it); say(s.t("ui.error")) }
@@ -129,7 +133,7 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
             val f = source.next(); if (f == null) { core.drain(); continue }
             val a = f.w.toFloat() / f.h; if (a != aspect) main.launch { aspect = a }
             val t = SystemClock.elapsedRealtime()
-            val rest = try { core.tick(t, f, speaker.speaking, lux.takeIf { source.needsCamera }) } catch (e: CancellationException) { throw e } catch (e: Exception) { failed(e); 1500L }
+            val rest = try { core.tick(t, f, speaker.speaking && !fresh, lux.takeIf { source.needsCamera }) } catch (e: CancellationException) { throw e } catch (e: Exception) { failed(e); 1500L }
             val ms = SystemClock.elapsedRealtime() - t; looks.add(ms); if (looks.size > 500) looks.removeAt(0)
             Log.i(TAG, "look mode=$mode ms=$ms")
             delay(rest.coerceIn(0, 3000))
@@ -149,8 +153,8 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
     private fun event(e: JSONObject) {
         when (e.getString("type")) {
             "say" -> {
-                if (paused || away || !running) return
-                val text = e.getString("text"); val now = SystemClock.elapsedRealtime()
+                if (paused || away || !running || e.optString("mode", mode) != mode) return // a late answer of the last mode must not sound like an answer of this one
+                fresh = false; val text = e.getString("text"); val now = SystemClock.elapsedRealtime()
                 if (firstDescriptionMs < 0) { firstDescriptionMs = now - started; Log.i(TAG, "first description after $firstDescriptionMs ms") }
                 aloud(text, e.optBoolean("add")); said.add(Said(text, now, mode))
                 main.launch { message = if (e.optBoolean("add") && e.optString("mode") == "text" && message.isNotEmpty()) (message + " " + text).takeLast(600) else text }
@@ -173,11 +177,16 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
 
     // --- what the user does -----------------------------------------------------
     fun choose(m: String) {
-        if (m == mode && m != "find") { resume(); speaker.stop(); core.again(); return } // press again: tell me now
+        if (m == mode) { resume(); speaker.stop(); if (m == "find") { target = null; marks = emptyList(); core.mode(m); say(s.t("find.choose")) } else core.again(); return } // press again: tell me now
         speaker.stop(); tone.stop(); mode = m; target = null; marks = emptyList(); resume(); core.mode(m)
-        say(s.t("modes.$m") + (if (m == "find") ". " + s.t("find.choose") else "."))
+        if (running) enter()
     }
-    fun find(thing: String?) { if (thing == null) return choose("scene"); speaker.stop(); mode = "find"; target = thing; resume(); core.mode("find", thing) }
+    /** The name of the mode and its warning, once per entry. [start] says it when the app opens, also for a shortcut. */
+    private fun enter() {
+        aloud(s.t("modeStart.$mode"), label = true)
+        if (mode == "find" && target == null) aloud(s.t("find.choose"), add = true)
+    }
+    fun find(thing: String?) { if (thing == null) return choose("scene"); val entering = mode != "find"; speaker.stop(); tone.stop(); mode = "find"; target = thing; resume(); core.mode("find", thing); if (entering) enter() }
     fun nextMode() { val i = MODES.indexOf(mode); choose(MODES[(i + 1) % MODES.size]) }
     fun repeat() { if (message.isNotEmpty()) aloud(message) else say(s.t("ui.loading")) }
     private fun resume() { paused = false }
@@ -204,8 +213,9 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
     fun say(text: String) = aloud(text)
 
     /** Without a voice for this language, a screen reader that is on speaks instead. */
-    private fun aloud(text: String, add: Boolean = false) {
-        if (!voiceMissing || !talkBack) return speaker.say(text, add)
+    private fun aloud(text: String, add: Boolean = false, label: Boolean = false) {
+        voiced.add(text); if (voiced.size > 60) voiced.removeAt(0)
+        if (!voiceMissing || !talkBack) return speaker.say(text, add, label = label)
         @Suppress("DEPRECATION") val e = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_ANNOUNCEMENT)
         e.text.add(text); e.packageName = app.packageName; e.className = Assistant::class.java.name
         runCatching { app.getSystemService(AccessibilityManager::class.java)?.sendAccessibilityEvent(e) }
@@ -221,7 +231,7 @@ class Assistant(private val app: Context, warmUp: Boolean = true) {
         const val TAG = "OpenEyes"
         val LANGUAGES = listOf("he", "en")
         val MODES = listOf("scene", "text", "money", "find", "product", "color", "light", "face")
-        private val FIRST = listOf("objects", "seg"); private val REST = listOf("depth", "text_det", "text_rec", "money", "faces", "expression")
+        private val FIRST = listOf("objects", "seg"); private val REST = listOf("depth", "text_det", "text_rec", "money", "faces")
         val THINGS = listOf("door", "chair", "cup", "key", "stairs", "phone", "person", "table", "bottle", "bag", "glasses", "wallet", "remote", "couch", "bed", "toilet", "sink", "trash", "fridge", "shoes", "book", "laptop", "outlet", "umbrella", "backpack", "suitcase", "knife", "fork", "spoon", "plate", "bowl", "scissors", "towel", "clock", "dog", "bench", "bus")
     }
 }

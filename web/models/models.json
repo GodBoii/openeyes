@@ -4,11 +4,6 @@
   "bytes": 25905047,
   "sha": "010ce3e850ae5793"
  },
- "expression": {
-  "file": "expression.onnx",
-  "bytes": 2432016,
-  "sha": "e1c2a2f195d16f2d"
- },
  "faces": {
   "file": "faces.onnx",
   "bytes": 136520,

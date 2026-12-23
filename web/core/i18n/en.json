@@ -366,16 +366,10 @@
   "right": "on your right"
  },
  "distance": {
-  "reach": "within arm's reach",
-  "about": [
-   "about one meter",
-   "about two meters",
-   "about three meters",
-   "about four meters",
-   "about five meters"
-  ],
-  "far": "more than five meters away",
-  "veryFar": "far away"
+  "veryClose": "very close",
+  "close": "close by",
+  "some": "some distance away",
+  "far": "far away"
  },
  "speech": {
   "many": "many {things}",
@@ -385,8 +379,6 @@
   "unsureMany": "I think there are {thing} {where}",
   "a": "a ",
   "an": "an ",
-  "stairsDown": "careful, stairs going down {where}",
-  "stairsUp": "stairs going up {where}",
   "stairs": "careful, stairs {where}",
   "unsureStairs": "I think there are stairs {where}",
   "obstacle": "something very close ahead",
@@ -401,10 +393,6 @@
  "face": {
   "one": "one person in front of you",
   "many": "{n} people in front of you",
-  "smiling": "smiling",
-  "allSmiling": "all smiling",
-  "someSmiling": "{n} smiling",
-  "oneSmiling": "one of them smiling",
   "none": "I don't see a face.",
   "moveLeft": "move the phone left",
   "moveRight": "move the phone right"
@@ -417,48 +405,35 @@
   "maybe": "I am not sure about this line: {text}",
   "end": "End of text.",
   "faint": "The print is faint, so some words may be missing. More light helps.",
-    "cutLeft": "The text is cut off on the left. Move the phone left.",
+  "cutLeft": "The text is cut off on the left. Move the phone left.",
   "cutRight": "The text is cut off on the right. Move the phone right.",
   "cutTop": "The text is cut off at the top. Move the phone up.",
   "cutBottom": "The text is cut off at the bottom. Move the phone down.",
   "tooSmall": "The text is too small. Move closer."
  },
  "money": {
-  "none": "I don't see money. Hold one banknote flat, about twenty centimeters from the camera.",
-  "unknown": "I see money, but I can't tell how much. Turn it over, or hold it flat and closer.",
+  "none": "I don't see money. Hold one note flat, about twenty centimeters from the camera.",
+  "unknown": "I may be seeing money, but I can't tell how much. Show one note flat and closer, or turn it over.",
+  "one": "I see a {m}.",
+  "maybe": "I think I see a {m}. Please check again.",
+  "many": "There may be more than one note here. Show one note at a time.",
+  "cut": "Part of the note may be outside the picture. Move the phone back a little.",
+  "small": "This may be a note, but it looks small. Move closer.",
+  "coin": "This may be a coin. I can't recognize coins reliably yet.",
   "ILS": {
-   "note": "{v} shekel note",
-   "coin": "{v} shekel coin",
-   "one": "one shekel coin",
-   "half": "half shekel coin",
-   "agorot": "{v} agorot coin",
-   "total": "{v} shekels",
-   "agorotTotal": "{v} agorot",
-   "and": "{a} and {b}"
+   "note": "{v} shekel note"
   },
   "USD": {
    "note": "{v} dollar bill",
-   "one": "one dollar bill",
-   "coin": "{v} cent coin",
-   "quarter": "quarter, twenty five cents",
-   "dime": "dime, ten cents",
-   "nickel": "nickel, five cents",
-   "penny": "penny, one cent",
-   "total": "{v} dollars",
-   "oneTotal": "one dollar",
-   "agorotTotal": "{v} cents",
-   "and": "{a} and {b}"
-  },
-  "unsure": "I think this is a {m}. Please check again.",
-  "sum": "Total: {v}.",
-  "several": "{n} times {m}",
-  "coinNote": "I am less sure about coins."
+   "one": "one dollar bill"
+  }
  },
  "color": {
   "names": {
    "black": "black",
    "white": "white",
-   "gray": "gray", "whitegray": "white or light gray",
+   "gray": "gray",
+   "whitegray": "white or light gray",
    "red": "red",
    "orange": "orange",
    "brown": "brown",
@@ -485,7 +460,7 @@
   "levels": [
    "Dark. The light is probably off.",
    "Dim light.",
-   "Normal light. The light is on.",
+   "Normal light.",
    "Bright light.",
    "Very bright light."
   ],
@@ -498,16 +473,7 @@
   "none": "I can't read the package yet. Turn it slowly, about twenty centimeters from the camera.",
   "name": "This looks like: {text}",
   "weight": "Amount: {text}",
-  "expiry": "Expires {date}",
-  "expiryUnsure": "I think it expires {date}. Please have someone check.",
-  "expired": "That date has passed.",
-  "today": "That is today.",
-  "days": "In {n} days.",
-  "tomorrow": "That is tomorrow.",
-  "production": "Production date {date}",
-  "noExpiry": "I have not found an expiry date yet. Turn the package.",
-  "monthYear": "{month} {year}",
-  "dayMonthYear": "{month} {day}, {year}",
+  "more": "I don't check expiry dates. To hear everything printed here, use Read text.",
   "units": {
    "g": "grams",
    "kg": "kilograms",
@@ -549,10 +515,10 @@
   "up": "higher",
   "down": "lower",
   "straight": "straight ahead",
-  "reach": "{thing} right in front of you, within reach",
+  "reach": "{thing} right in front of you, very close",
   "lost": "I lost the {thing}. Turn back slowly.",
   "choose": "What are you looking for?",
-  "unknown": "I can't look for that yet. Try door, chair, cup or keys."
+  "unknown": "I can't look for that yet. Try door, chair or cup."
  },
  "voice": {
   "commands": {
@@ -663,22 +629,32 @@
   "light": "Light",
   "face": "People"
  },
+ "modeStart": {
+  "scene": "Around me. Experimental.",
+  "text": "Read text. I can misread numbers and names.",
+  "money": "Money. Show one note at a time. I can miss another note.",
+  "find": "Find. Experimental.",
+  "product": "Product. Experimental. I don't check expiry dates.",
+  "color": "Color. Experimental.",
+  "light": "Light. Experimental.",
+  "face": "People. Experimental. I look for faces only."
+ },
  "modeHints": {
-  "scene": "Describes people, doors, stairs and objects",
+  "scene": "Experimental. Describes people, doors, stairs and objects",
   "text": "Reads signs, letters and menus aloud",
-  "money": "Recognizes banknotes and coins",
-  "find": "Guides you to a thing",
-  "product": "Reads name, amount and expiry date",
-  "color": "Says the color in the middle of the picture",
-  "light": "Tells how bright it is, with a tone",
-  "face": "Says if someone is in front of you, never who"
+  "money": "Recognizes one banknote at a time",
+  "find": "Experimental. Guides you to a thing",
+  "product": "Experimental. Reads name and amount, not expiry dates",
+  "color": "Experimental. Says the color in the middle of the picture",
+  "light": "Experimental. Tells how bright it is, with a tone",
+  "face": "Experimental. Looks for faces only, never says who"
  },
  "tutorial": [
   "Welcome to OpenEyes. Point the back camera away from you, and I will say what is there.",
   "The big buttons at the bottom choose what I do: around me, read text, money, find, product, color, light and people.",
   "The large area in the middle repeats the last thing I said. Press it any time.",
-  "Everything stays on your phone. Pictures are never sent anywhere.",
-  "Important: OpenEyes helps you get oriented. It makes mistakes. It does not replace a cane, a guide dog, or care near roads.",
+  "Pictures never leave your phone. In the Android app, the phone's own voice speaks my words, and some of those voices use the internet.",
+  "Important: OpenEyes is an experimental aid and it makes mistakes. It does not replace a cane, a guide dog, or orientation and mobility training. Never rely on it near roads or stairs.",
   "You can hear this again from the settings."
  ],
  "ui": {
@@ -717,16 +693,16 @@
   "ready": "Ready.",
   "paused": "Paused.",
   "error": "Something went wrong. Trying again.",
-  "privacy": "Images never leave this device. No account, no tracking.",
+  "privacy": "Images never leave this device. No account, no tracking. In the Android app, the phone's own voice speaks the words, and some of those voices use the internet.",
   "torch": "Flashlight",
   "torchOn": "Flashlight on.",
   "torchOff": "Flashlight off.",
   "about": "About",
-  "safety": "OpenEyes helps you get oriented. It does not replace a cane, a guide dog, or care near roads.",
+  "safety": "OpenEyes makes mistakes. It does not replace a cane, a guide dog, or orientation and mobility training. Never rely on it near roads or stairs.",
   "noVoice": "This device has no {lang} voice installed. Install one in the device speech settings, or use your screen reader.",
   "installVoice": "Install a voice",
   "version": "Version {v}",
-  "free": "Free and open source, forever.",
+  "free": "Free and open source.",
   "photo": "Use a photo instead",
   "selected": "selected",
   "lastMessage": "Last message",

@@ -54,7 +54,7 @@ class ScreensTest {
     private fun screens(lang: String, theme: String, large: Boolean) {
         val a = Assistant(app, warmUp = false); a.prefs.theme = theme; a.prefs.largeText = large; a.prefs.voice = true; a.prefs.tutorialOffered = large; a.language(lang)
         val page = androidx.compose.runtime.mutableStateOf("language")
-        a.show(a.s.t("speech.item", "thing" to a.s.thing("door"), "where" to a.s.t("where.right")) + ", " + a.s.list("distance.about")[1] + ".")
+        a.show(a.s.t("speech.item", "thing" to a.s.thing("door"), "where" to a.s.t("where.right")) + ", " + a.s.t("distance.close") + ".")
         rule.setContent { OpenEyesTheme(a.prefs.theme, a.prefs.largeText, a.s.rtl) { when (page.value) { "language" -> LanguageScreen(a) {}; "main" -> MainScreen(a, null, {}, {}, {}); "find" -> FindScreen(a) {}; else -> SettingsScreen(a, {}, {}) } } }
         for (p in listOf("language", "main", "find", "settings")) { page.value = p; rule.waitForIdle(); shot("$p-$lang-$theme" + if (large) "-large" else "") }
         assertEquals(lang == "he", a.s.rtl)

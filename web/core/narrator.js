@@ -15,7 +15,7 @@ export class Narrator {
     this.prev = facts; return ok;
   }
 
-  /** Things in the same place share one sentence: "Cup, plate ahead of you, within arm's reach." */
+  /** Things in the same place share one sentence: "Cup, plate ahead of you, very close." */
   tell(facts) {
     const out = [], simple = (f) => f.sure && !DANGER.has(f.key) && f.key !== 'wall' && !f.text;
     for (const f of facts) {
@@ -40,7 +40,7 @@ export class Narrator {
       if (!is) {
         const e = old.places.get(s), quiet = now - old.at;
         if (!e) is = quiet > (danger ? 2500 : 5000) && !(adjacent(s, old.lastSide) && quiet < 8000);
-        else if (b >= 0 && e.b >= 0 && b < e.b - (b <= 1 ? 0 : 1)) is = quiet > (danger ? 2000 : 4000);
+        else if (b >= 0 && e.b >= 0 && b < e.b) is = quiet > (danger ? 2000 : 4000);
         else if (f.n > old.n && quiet > 6000) is = true;
       }
       if (old) old.seen = now;

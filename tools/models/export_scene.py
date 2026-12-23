@@ -129,7 +129,6 @@ if __name__ == '__main__':
                   N('AveragePool', ['oe_d'], ['depth'], kernel_shape=[4, 4], strides=[4, 4])],
               [('depth', T.FLOAT, 4)], {'oe_ax': np.int64([1])}), 'depth.onnx', w8=True)
     m = onnx.load(f'{src}/yunet.onnx'); save(bake(m, [0] * 3, [1] * 3, bgr=True), 'faces.onnx')
-    m = onnx.load(f'{src}/fer.onnx'); save(bake(m, [127.5] * 3, [127.5] * 3), 'expression.onnx')
     m = bake(onnx.load(f'{src}/heb_word-det_det.onnx'), IM, IS); o = m.graph.output[0].name
     save(tail(m, [N('MaxPool', [o], ['oe_h'], kernel_shape=[2, 2], strides=[2, 2]), N('Mul', ['oe_h', 'oe_255'], ['oe_m']),
                   N('Cast', ['oe_m'], ['map'], to=T.UINT8)], [('map', T.UINT8, 4)], {'oe_255': np.float32(255)}), 'text_det.onnx')

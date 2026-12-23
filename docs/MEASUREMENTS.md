@@ -1,6 +1,6 @@
 # Measurements
 
-Numbers from GitHub’s public test machines, on version 0.9.0. Every run repeats them and prints fresh ones in its summary: [web](https://github.com/office212/openeyes/actions/workflows/web.yml), [Android](https://github.com/office212/openeyes/actions/workflows/android.yml).
+Numbers from GitHub’s public test machines, on version 0.9.0, except where a section says otherwise. Every run repeats them and prints fresh ones in its summary: [web](https://github.com/office212/openeyes/actions/workflows/web.yml), [Android](https://github.com/office212/openeyes/actions/workflows/android.yml).
 
 **No real phone has been measured yet.** An emulator and a test server are not a phone. The first phone test will add its own table here.
 
@@ -16,6 +16,7 @@ Numbers from GitHub’s public test machines, on version 0.9.0. Every run repeat
 - These use fixed pictures in place of the camera, so that every run is the same. With the emulator’s simulated camera the first words come after about 8 seconds, most of it the simulated camera itself starting.
 - The first web visit was measured against a server on the same machine. On a real connection the download of about 90 MB comes on top, once.
 - GitHub gives out faster and slower machines. On a slow one, the web times were up to twice as long.
+- These times are from before each mode said its name and warning first. The first answer now waits until that is said.
 - When nothing moves, the models rest and OpenEyes is quiet.
 
 ## Battery
@@ -32,6 +33,7 @@ Numbers from GitHub’s public test machines, on version 0.9.0. Every run repeat
 - The built Android packages are opened and checked: no internet permission. The build fails if one appears.
 - The Android walk-through runs in airplane mode.
 - The browser tests fail if the page contacts any other address. A separate test switches the network off, reloads, and reads a letter.
+- **Words are different from pictures.** On Android the phone’s own voice speaks them. If that voice works online, the words may reach its maker. No test covers this yet.
 
 ## Accessibility
 
@@ -46,44 +48,54 @@ A door that is really there must not be missed quietly, and a wall must not be c
 
 ## Money
 
-Full tables: [tools/money/REPORT.md](../tools/money/REPORT.md). In short, one look at one picture:
+**There is no accuracy number for money that we stand behind yet.** An earlier version of this page had a column that said the app was always right when it did not say “I think”. That was wrong and is withdrawn:
 
-| | Seen | Right value when seen | Right when it does not say “I think” |
-|---|---|---|---|
-| Dollar notes, 132 real photos | 95 % | 85 % | 100 % |
-| The same, darkened by software | 93 % | 90 % | 100 % |
-| Shekel notes, one real photo only | 11 of 12 | 11 of 11 | 100 % |
-| Dollar coins, 57 | 79 % | 67 % | 100 % |
-| Shekel coins, 46 | 76 % | 43 % | too few to say |
+- In made-up scenes with shekel notes, 4 of 142 answers given without “I think” were wrong. The column left this out.
+- The limits that decide when to say “I think” were chosen on half of the same pictures, and pictures of the same scenes are in both halves. So those numbers are not independent evidence.
+- “132 real photos” were 132 banknotes, in fewer photos, from few rooms. For shekels there is one real photo.
+
+What the recognizer did in one look, before any of the rules of the app: [tools/money/REPORT.md](../tools/money/REPORT.md).
+
+The app has stricter rules since then: one note alone in the picture, three looks that agree, no coins and no totals. We tried these rules on altered copies of the four notes in that one real photo. **The copies are not independent of each other, so this is a check of the program and not a measure of accuracy.**
+
+| Altered copies | Number | Result |
+|---|---|---|
+| One shekel note, turned, cut, folded, blurred, dark, with glare or small | 336 | 141 named, 43 named with “I think”, 152 not named, none named wrong |
+| Two notes, the second one more and more blurred | 36 | **17 named one note and did not notice the other**, 19 asked for one note at a time |
+| Three notes, the third one more and more blurred | 32 | 32 asked for one note at a time |
+
+The second row is the most important one. A note that the camera misses is missed without a word.
+
+We also showed 19 test pictures without shekels or dollars. None was named as money. One, a beach sign, got “I may be seeing money”, which is wrong guidance and is counted as such from now on.
 
 ## What it says
 
-Each picture must produce the same words on the web and on Android.
+Each picture must produce the same words on the web and on Android. This table shows the current code, not the Android file 0.9.0. The name and warning that every mode says first are left out here. The words are what the app says, not proof that they are right.
 
 | Picture | Mode | Language | Spoken |
 |---|---|---|---|
-| room.jpg | scene | en | Door on your left, about three meters. Door on your right, about five meters. Chair slightly to your right, about four meters. Cabinet on your left, about four meters. Box slightly to your left, about five meters. Lamp on your right, about four meters. Trash can slightly to your left, about five meters. |
-| room.jpg | scene | he | דלת משמאלך, במרחק כשלושה מטרים. דלת מימינך, במרחק כחמישה מטרים. כיסא מעט ימינה, במרחק כארבעה מטרים. ארון משמאלך, במרחק כארבעה מטרים. קופסה מעט שמאלה, במרחק כחמישה מטרים. מנורה מימינך, במרחק כארבעה מטרים. פח אשפה מעט שמאלה, במרחק כחמישה מטרים. |
-| room.jpg | find chair | en | Looking for chair. Move the phone slowly from side to side. Chair found, slightly to your right, about four meters. |
-| room.jpg | find chair | he | מחפש כיסא. להזיז את הטלפון לאט מצד לצד. מצאתי כיסא, מעט ימינה, במרחק כארבעה מטרים. |
-| person-on-steps.jpg | scene | en | Careful, stairs ahead of you, about five meters. Person ahead of you, about four meters. I think there is a door ahead of you, about five meters. |
-| person-on-steps.jpg | scene | he | זהירות, מדרגות לפניך, במרחק כחמישה מטרים. אדם לפניך, במרחק כארבעה מטרים. נראה לי שיש דלת לפניך, במרחק כחמישה מטרים. |
-| person-on-steps.jpg | face | en | One person in front of you, smiling. |
-| person-on-steps.jpg | face | he | אדם אחד לפניך, עם חיוך. |
-| stairs-up.jpg | scene | en | Careful, stairs ahead of you, more than five meters away. Person slightly to your right, about four meters. |
-| stairs-up.jpg | scene | he | זהירות, מדרגות לפניך, במרחק של יותר מחמישה מטרים. אדם מעט ימינה, במרחק כארבעה מטרים. |
-| door-outside.jpg | scene | en | I think there are stairs ahead of you, about three meters. I think there is a door ahead of you, about four meters. Chair ahead of you, about four meters. I think there are two boxes ahead of you, about four meters. |
-| door-outside.jpg | scene | he | נראה לי שיש מדרגות לפניך, במרחק כשלושה מטרים. נראה לי שיש דלת לפניך, במרחק כארבעה מטרים. כיסא לפניך, במרחק כארבעה מטרים. נראה לי שיש שתי קופסאות לפניך, במרחק כארבעה מטרים. |
-| terrace.jpg | scene | en | Couch slightly to your left, about two meters. Chair on your left, about three meters. Cabinet slightly to your right, about four meters. Four pillows on your left, about five meters. |
-| terrace.jpg | scene | he | ספה מעט שמאלה, במרחק כשני מטרים. כיסא משמאלך, במרחק כשלושה מטרים. ארון מעט ימינה, במרחק כארבעה מטרים. ארבע כריות משמאלך, במרחק כחמישה מטרים. |
-| cup.jpg | find cup | en | Looking for cup. Move the phone slowly from side to side. Cup found, ahead of you, within arm's reach. |
-| cup.jpg | find cup | he | מחפש כוס. להזיז את הטלפון לאט מצד לצד. מצאתי כוס, לפניך, במרחק נגיעה. |
+| room.jpg | scene | en | Door, cabinet on your left, some distance away. Door on your right, some distance away. Chair slightly to your right, some distance away. Box slightly to your left, some distance away. Lamp on your right, some distance away. Trash can slightly to your left, some distance away. |
+| room.jpg | scene | he | דלת, ארון משמאלך, במרחק מה. דלת מימינך, במרחק מה. כיסא מעט ימינה, במרחק מה. קופסה מעט שמאלה, במרחק מה. מנורה מימינך, במרחק מה. פח אשפה מעט שמאלה, במרחק מה. |
+| room.jpg | find chair | en | Looking for chair. Move the phone slowly from side to side. Chair found, slightly to your right, some distance away. |
+| room.jpg | find chair | he | מחפש כיסא. להזיז את הטלפון לאט מצד לצד. מצאתי כיסא, מעט ימינה, במרחק מה. |
+| person-on-steps.jpg | scene | en | Careful, stairs ahead of you, some distance away. Person ahead of you, some distance away. I think there is a door ahead of you, some distance away. |
+| person-on-steps.jpg | scene | he | זהירות, מדרגות לפניך, במרחק מה. אדם לפניך, במרחק מה. נראה לי שיש דלת לפניך, במרחק מה. |
+| person-on-steps.jpg | face | en | One person in front of you. |
+| person-on-steps.jpg | face | he | אדם אחד לפניך. |
+| stairs-up.jpg | scene | en | Careful, stairs ahead of you, some distance away. Person slightly to your right, some distance away. |
+| stairs-up.jpg | scene | he | זהירות, מדרגות לפניך, במרחק מה. אדם מעט ימינה, במרחק מה. |
+| door-outside.jpg | scene | en | I think there are stairs ahead of you, some distance away. I think there is a door ahead of you, some distance away. Chair ahead of you, some distance away. I think there are two boxes ahead of you, some distance away. |
+| door-outside.jpg | scene | he | נראה לי שיש מדרגות לפניך, במרחק מה. נראה לי שיש דלת לפניך, במרחק מה. כיסא לפניך, במרחק מה. נראה לי שיש שתי קופסאות לפניך, במרחק מה. |
+| terrace.jpg | scene | en | Couch slightly to your left, close by. Chair, four pillows on your left, some distance away. Cabinet slightly to your right, some distance away. |
+| terrace.jpg | scene | he | ספה מעט שמאלה, קרוב. כיסא, ארבע כריות משמאלך, במרחק מה. ארון מעט ימינה, במרחק מה. |
+| cup.jpg | find cup | en | Looking for cup. Move the phone slowly from side to side. Cup found, ahead of you, very close. |
+| cup.jpg | find cup | he | מחפש כוס. להזיז את הטלפון לאט מצד לצד. מצאתי כוס, לפניך, קרוב מאוד. |
 | cup.jpg | color | en | Mostly white or light gray, with gray. |
 | cup.jpg | color | he | בעיקר לבן או אפור בהיר, עם אפור. |
 | sign-street.jpg | text | en | TECHNOLOGY CT STOP |
 | sign-street.jpg | text | he | TECHNOLOGY CT STOP |
-| sign-street.jpg | scene | en | Three signs ahead of you, about four meters. Sign ahead of you: STOP. |
-| sign-street.jpg | scene | he | שלושה שלטים לפניך, במרחק כארבעה מטרים. שלט לפניך: STOP. |
+| sign-street.jpg | scene | en | Three signs ahead of you, some distance away. Sign ahead of you: STOP. |
+| sign-street.jpg | scene | he | שלושה שלטים לפניך, במרחק מה. שלט לפניך: STOP. |
 | sign-beach.jpg | text | en | KITSILANO BEACH |
 | sign-beach.jpg | text | he | KITSILANO BEACH |
 | sign-no-entry-he.jpg | text | en | שטח מעובד אין כניסה |
@@ -100,29 +112,29 @@ Each picture must produce the same words on the web and on Android.
 | letter-en-upside-down.jpg (synthetic) | text | he | Riverside Library Dear reader, The book you asked for has arrived. Please collect it before Friday at 5 pm. The front desk is on the ground floor, next to the main entrance. If you cannot come, call us at 555 0142 and we will keep it for another week. Kind regards, Dana Miller, Librarian |
 | menu-he.jpg (synthetic) | text | en | תפריט צהריים מרק עדשים 28 שקלים סלט ירקות 34 שקלים שניצל עם אורז 58 שקלים דג ברוטב 64 שקלים לימונדה 14 שקלים |
 | menu-he.jpg (synthetic) | text | he | תפריט צהריים מרק עדשים 28 שקלים סלט ירקות 34 שקלים שניצל עם אורז 58 שקלים דג ברוטב 64 שקלים לימונדה 14 שקלים |
-| label-he.jpg (synthetic) | product | en | This looks like: חלב טרי. Amount: one liter. Expires March 14, 2027. |
-| label-he.jpg (synthetic) | product | he | נראה שזה: חלב טרי. כמות: ליטר אחד. בתוקף עד 14 במרץ 2027. |
-| label-en.jpg (synthetic) | product | en | This looks like: Oat Crackers. Amount: 250 grams. Expires August 22, 2027. |
-| label-en.jpg (synthetic) | product | he | נראה שזה: Oat Crackers. כמות: 250 גרם. בתוקף עד 22 באוגוסט 2027. |
-| room.jpg | light | en | Normal light. The light is on. |
-| room.jpg | light | he | אור רגיל. האור דולק. |
-| money-usd_20_note.jpg | money | en | 20 dollar bill. |
-| money-usd_20_note.jpg | money | he | שטר של 20 דולר. |
-| money-usd_5_note.jpg | money | en | I think this is a 5 dollar bill. Please check again. |
-| money-usd_5_note.jpg | money | he | נראה לי שזה שטר של 5 דולר. כדאי לבדוק שוב. |
-| money-usd_20_note_dark.jpg | money | en | 20 dollar bill. |
-| money-usd_20_note_dark.jpg | money | he | שטר של 20 דולר. |
-| money-ils_four_notes.jpg | money | en | I think this is a 200 shekel note, 50 shekel note, 20 shekel note. Please check again. |
-| money-ils_four_notes.jpg | money | he | נראה לי שזה שטר של 200 שקל, שטר של 50 שקל, שטר של 20 שקל. כדאי לבדוק שוב. |
-| money-ils_50_note.jpg | money | en | 50 shekel note. |
-| money-ils_50_note.jpg | money | he | שטר של 50 שקל. |
-| money-ils_200_note.jpg | money | en | 200 shekel note. |
-| money-ils_200_note.jpg | money | he | שטר של 200 שקל. |
-| money-ils_1_coin.jpg | money | en | I see money, but I can't tell how much. Turn it over, or hold it flat and closer. |
-| money-ils_1_coin.jpg | money | he | אני רואה כסף, אבל לא מצליח לזהות כמה. כדאי להפוך אותו, או להחזיק אותו ישר וקרוב יותר. |
-| money-ils_10_coins.jpg | money | en | I think this is a 10 shekel coin. Please check again. |
-| money-ils_10_coins.jpg | money | he | נראה לי שזה מטבע של 10 שקלים. כדאי לבדוק שוב. |
-| money-no_money_1.jpg | money | en | I don't see money. Hold one banknote flat, about twenty centimeters from the camera. |
-| money-no_money_1.jpg | money | he | אני לא רואה כסף. כדאי להחזיק שטר אחד ישר, כעשרים סנטימטר מהמצלמה. |
-| money-no_money_2.jpg | money | en | I don't see money. Hold one banknote flat, about twenty centimeters from the camera. |
-| money-no_money_2.jpg | money | he | אני לא רואה כסף. כדאי להחזיק שטר אחד ישר, כעשרים סנטימטר מהמצלמה. |
+| label-he.jpg (synthetic) | product | en | This looks like: חלב טרי. Amount: one liter. |
+| label-he.jpg (synthetic) | product | he | נראה שזה: חלב טרי. כמות: ליטר אחד. |
+| label-en.jpg (synthetic) | product | en | This looks like: Oat Crackers. Amount: 250 grams. |
+| label-en.jpg (synthetic) | product | he | נראה שזה: Oat Crackers. כמות: 250 גרם. |
+| room.jpg | light | en | Normal light. |
+| room.jpg | light | he | אור רגיל. |
+| money-usd_20_note.jpg | money | en | I see a 20 dollar bill. |
+| money-usd_20_note.jpg | money | he | אני רואה שטר של 20 דולר. |
+| money-usd_5_note.jpg | money | en | I think I see a 5 dollar bill. Please check again. |
+| money-usd_5_note.jpg | money | he | נראה לי שאני רואה שטר של 5 דולר. כדאי לבדוק שוב. |
+| money-usd_20_note_dark.jpg | money | en | I see a 20 dollar bill. |
+| money-usd_20_note_dark.jpg | money | he | אני רואה שטר של 20 דולר. |
+| money-ils_four_notes.jpg | money | en | There may be more than one note here. Show one note at a time. |
+| money-ils_four_notes.jpg | money | he | ייתכן שיש כאן יותר משטר אחד. שטר אחד בכל פעם. |
+| money-ils_50_note.jpg | money | en | I see a 50 shekel note. |
+| money-ils_50_note.jpg | money | he | אני רואה שטר של 50 שקל. |
+| money-ils_200_note.jpg | money | en | I see a 200 shekel note. |
+| money-ils_200_note.jpg | money | he | אני רואה שטר של 200 שקל. |
+| money-ils_1_coin.jpg | money | en | This may be a coin. I can't recognize coins reliably yet. |
+| money-ils_1_coin.jpg | money | he | ייתכן שזה מטבע. אני עוד לא מזהה מטבעות בצורה אמינה. |
+| money-ils_10_coins.jpg | money | en | This may be a coin. I can't recognize coins reliably yet. |
+| money-ils_10_coins.jpg | money | he | ייתכן שזה מטבע. אני עוד לא מזהה מטבעות בצורה אמינה. |
+| money-no_money_1.jpg | money | en | I don't see money. Hold one note flat, about twenty centimeters from the camera. |
+| money-no_money_1.jpg | money | he | אני לא רואה כסף. כדאי להחזיק שטר אחד שטוח, כעשרים סנטימטר מהמצלמה. |
+| money-no_money_2.jpg | money | en | I don't see money. Hold one note flat, about twenty centimeters from the camera. |
+| money-no_money_2.jpg | money | he | אני לא רואה כסף. כדאי להחזיק שטר אחד שטוח, כעשרים סנטימטר מהמצלמה. |

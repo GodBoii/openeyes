@@ -10,9 +10,9 @@ import { decodeObjects, decodeDoors, buildScene, groupFacts, phraseFact } from '
 import { Narrator } from './narrator.js';
 import { Finder } from './find.js';
 import { surer, ctc, findLines, readingOrder, isHebrew, plausible, mergeNumbers, SURE_TEXT, sameText } from './text.js';
-import { parseProduct, phraseExpiry, phraseAmount } from './product.js';
-import { describeColor, lightLevel, decodeFaces, faceQuad, smile, phraseFaces, phraseMoney } from './sense.js';
-import { MONEY_SPEC, decodeMoney, mergeMoney } from './money.js';
+import { parseProduct, phraseAmount } from './product.js';
+import { describeColor, lightLevel, decodeFaces, phraseFaces, phraseMoney } from './sense.js';
+import { MONEY_SPEC, LOOKS, decodeMoney, oneNote } from './money.js';
 import { Lang } from './lang.js';
 export { Lang } from './lang.js';
 export { parseCommand } from './voice.js';
@@ -22,7 +22,7 @@ export const MODES = ['scene', 'text', 'money', 'find', 'product', 'color', 'lig
 /** Which model files each mode needs, in load order. */
 export const NEEDS = {
   scene: ['objects', 'seg', 'depth', 'text_det', 'text_rec'], find: ['objects', 'seg', 'depth'], text: ['text_det', 'text_rec'],
-  product: ['text_det', 'text_rec'], money: ['money'], face: ['faces', 'expression'], color: [], light: [],
+  product: ['text_det', 'text_rec'], money: ['money'], face: ['faces'], color: [], light: [],
 };
 export const SEG = 448, OBJ = 416, FACE = 640;
 
@@ -35,7 +35,7 @@ export class Engine {
   /** @returns sentence to say right away, or '' */
   setMode(mode, target) {
     this.mode = mode; this.target = target; this.n = 0; this.thumb = null; this.still = 0; this.started = null;
-    this.narr = new Narrator(this.L); this.lastText = ''; this.doneThumb = null; this.pack = { lines: [], said: {} }; this.hist = []; this.sayKey = ''; this.sayAt = -1e9; this.cand = ''; this.depth = null; this.signs = new Map(); this.finder = null; this.token = (this.token || 0) + 1;
+    this.narr = new Narrator(this.L); this.lastText = ''; this.doneThumb = null; this.pack = { lines: [], said: {} }; this.hist = []; this.blur = 0; this.sayKey = ''; this.sayAt = -1e9; this.cand = ''; this.depth = null; this.signs = new Map(); this.finder = null; this.token = (this.token || 0) + 1;
     if (mode === 'find' && target) this.finder = new Finder(this.L, target);
     this.host.emit({ type: 'haptic', level: 0 }); this.host.emit({ type: 'boxes', boxes: [] });
     return '';
@@ -217,37 +217,40 @@ export class Engine {
 
   // --- product ----------------------------------------------------------------
   async product(now, ctx, seen, token) {
-    if (this.rested() && this.pack.found) return 350;
+    if (this.rested() && this.pack.said.more) return 350;
     const L = this.L, r = await this.ocr(ctx, { max: 24 }); if (token !== this.token) return 0;
     this.host.emit({ type: 'boxes', boxes: r.lines.map((l) => ({ quad: l.quad.map((v, i) => v / (i % 2 ? ctx.frame.h : ctx.frame.w)), label: '', sure: l.sure })) });
     const P = this.pack, p = parseProduct(r.lines, { dayFirst: this.opts.dayFirst, today: this.opts.today || new Date(Date.now()) }), out = [];
     if (r.lines.length) this.doneThumb = this.thumb;
     if (p.name && !P.said.name) { P.said.name = p.name; out.push(L.t('product.name', { text: p.name }) + '.'); }
     if (p.amount) { const k = p.amount.value + p.amount.unit; if (!P.said.amount) { P.said.amount = k; out.push(phraseAmount(L, p.amount)); } }
-    if (p.expiry) { const k = [p.expiry.d, p.expiry.m, p.expiry.y].join('.'); if (P.said.exp !== k || (p.expiry.sure && !P.said.sure)) { P.said.exp = k; P.said.sure = p.expiry.sure; out.push(phraseExpiry(L, p.expiry)); } }
-    if (out.length) { P.found = true; this.sayAt = now; this.say(out.join(' '), { add: ctx.speaking }); } else if (now - this.sayAt > 7000 && now - this.started > 2000 && !ctx.speaking && !(P.said.exp)) { this.sayAt = now; this.say(L.t(P.found ? 'product.noExpiry' : 'product.none')); }
+    if (out.length) { P.found = true; this.sayAt = now; this.say(out.join(' '), { add: ctx.speaking }); } else if (now - this.sayAt > 7000 && now - this.started > 2000 && !ctx.speaking && !P.said.more) { this.sayAt = now; P.said.more = P.found; this.say(L.t(P.found ? 'product.more' : 'product.none')); }
     return 200;
   }
 
   // --- money ------------------------------------------------------------------
   async money(now, ctx, seen, token) {
     const o = await this.infer('money', MONEY_SPEC.quad ? MONEY_SPEC.quad(ctx.frame) : rect(0, 0, ctx.frame.w, ctx.frame.h), MONEY_SPEC.w || MONEY_SPEC.size, MONEY_SPEC.h || MONEY_SPEC.size); if (token !== this.token) return 0;
-    this.hist.push(decodeMoney(o, ctx.frame)); if (this.hist.length > 4) this.hist.shift();
-    const list = mergeMoney(this.hist); this.host.emit({ type: 'boxes', boxes: list.filter((m) => m.box).map((m) => ({ box: [m.box[0], m.box[1], m.box[0] + m.box[2], m.box[1] + m.box[3]], label: String(m.value), sure: m.sure })) });
-    if (!list.length) { if (this.n > 3) this.cand = ''; if (now - this.sayAt > 6000 && this.n > 3 && !ctx.speaking) { this.sayAt = now; this.sayKey = ''; this.say(mergeMoney(this.hist, { unknown: true }).length ? this.L.t('money.unknown') : phraseMoney(this.L, [])); } return 120; }
-    const key = list.map((m) => m.currency + m.value + m.kind + m.sure).sort().join('|'); if (this.settle(key, phraseMoney(this.L, list), now, ctx, 900)) this.host.emit({ type: 'haptic', level: 0.6, once: true });
+    this.hist.push(decodeMoney(o, ctx.frame, { vetoed: true })); if (this.hist.length > LOOKS) this.hist.shift();
+    const r = oneNote(this.hist, ctx.frame), one = r.state === 'one', quiet = now - this.sayAt;
+    this.host.emit({ type: 'boxes', boxes: this.hist[this.hist.length - 1].filter((m) => !m.vetoed).map((m) => ({ box: [m.box[0], m.box[1], m.box[0] + m.box[2], m.box[1] + m.box[3]], label: one ? String(r.value) : '', sure: one && r.sure })) });
+    if (r.state === 'wait') return 120;
+    if (r.state === 'none') { this.sayKey = this.cand = ''; if (quiet < 6000 || this.n < 4) return 120; } // the next note may be the same as the last one: say it again
+    else if (!one && quiet > 6000) this.sayKey = ''; // still not one clear note: repeat what to do
+    this.blur = r.state === 'unknown' ? this.blur + 1 : 0; if (this.blur && this.blur < LOOKS) return 120; // changing notes: give the new one a chance
+    if (one || r.state === 'none') this.cand = one ? r.currency + r.value + r.sure : 'none'; // three looks agree already
+    if (this.settle(one ? this.cand : r.state, phraseMoney(this.L, r), now, ctx, 900) && one) this.host.emit({ type: 'haptic', level: 0.6, once: true });
     return 120;
   }
 
   // --- people ----------------------------------------------------------------
   async face(now, ctx, seen, token) {
     const { w, h } = ctx.frame, S = Math.max(w, h), k = S / FACE, o = await this.infer('faces', rect(0, 0, S, S), FACE, FACE);
-    const f = decodeFaces(o, FACE), big = f.filter((q) => q.box[2] - q.box[0] > 28).slice(0, 4); let sm = 0;
-    for (const q of big) { const e = await this.infer('expression', faceQuad(q.pts).map((v) => v * k), 112, 112); if (smile(e.label) > 0.6) sm++; }
+    const f = decodeFaces(o, FACE);
     if (token !== this.token) return 0;
     this.host.emit({ type: 'boxes', boxes: f.map((q) => ({ box: [q.box[0] * k / w, q.box[1] * k / h, q.box[2] * k / w, q.box[3] * k / h], label: '', sure: true })) });
     if (!f.length && this.sayKey !== 'none' && now - this.started < 1200) return 150;
-    this.settle(f.length ? f.length + ':' + sm : 'none', phraseFaces(this.L, f.length, sm), now, ctx, 2500); return 200;
+    this.settle(f.length ? String(f.length) : 'none', phraseFaces(this.L, f.length), now, ctx, 2500); return 200;
   }
 
   // --- color and light --------------------------------------------------------

@@ -92,6 +92,40 @@ class WalkTest {
         assertEquals("looks that failed", emptyList<String>(), a.failures.filter { it in ready })
     }
 
+    /** What is really sent to the voice when a mode is entered. The label comes first, whole and once. */
+    @Test fun everyEntryNamesTheModeOnce() {
+        val log = StringBuilder()
+        for (lang in listOf("en", "he")) {
+            StillSource.picture = "images/room.jpg"; lateinit var s: org.openeyes.app.core.Strings; inst.runOnMainSync { s = a.strings(lang) }
+            fun step(name: String, label: String?, then: String? = null, act: () -> Unit) {
+                a.voiced.clear(); act(); val end = SystemClock.elapsedRealtime() + 20_000
+                while (SystemClock.elapsedRealtime() < end && a.voiced.size < (if (label == null) 1 else 2)) SystemClock.sleep(50)
+                SystemClock.sleep(1200); val v = a.voiced.toList().let { h -> if (label != null && label in h) h.drop(h.indexOf(label)) else h } // a last word of the old mode may come first
+                log.append("$lang | $name | ${v.take(3).joinToString(" ¦ ")}\n"); Log.i("OpenEyesTest", "ENTRY $lang | $name | ${v.take(3).joinToString(" ¦ ")}")
+                val tag = if (lang == "he") "ניסיוני" else "xperimental"; val safety = s.t("ui.safety")
+                if (label != null) assertEquals("$lang $name starts with its label", label, v.firstOrNull())
+                assertEquals("$lang $name: label once in $v", if (label == null) 0 else 1, v.count { it in Assistant.MODES.map { m -> s.t("modeStart.$m") } })
+                assertTrue("$lang $name: experimental is not repeated in $v", v.filter { it != label && it != safety }.none { tag in it })
+                if (then != null) assertTrue("$lang $name: $then in $v", v.any { it.startsWith(then) })
+            }
+            fun l(m: String) = s.t("modeStart.$m")
+            fun on(f: () -> Unit) = inst.runOnMainSync(f)
+            val looking = s.t("find.start").substringBefore("{") + s.thing("chair"); val choose = s.t("find.choose")
+            fun open(mode: String?) { act.close(); inst.runOnMainSync { a.choose("scene"); a.language(lang) }; a.voiced.clear(); act = ActivityScenario.launch(android.content.Intent(inst.targetContext, MainActivity::class.java).apply { if (mode != null) putExtra("mode", mode) }) }
+            step("opens, default mode", l("scene")) { open(null) }
+            for (m in listOf("text", "money")) step("opens by shortcut: $m", l(m)) { open(m) }
+            on { a.choose("scene") }
+            for (m in Assistant.MODES - "scene" - "find" + "scene") step("switch to $m", l(m)) { on { a.choose(m) } }
+            step("same mode again: scene", null) { on { a.choose("scene") } }
+            step("switch to find", l("find"), choose) { on { a.choose("find") } }
+            step("choose what to find", null, looking) { on { a.find("chair") } }
+            step("find again", null, choose) { on { a.choose("find") } }
+            step("leave find without choosing", l("scene")) { on { a.find(null) } }
+            step("find with a target at once", l("find"), looking) { on { a.find("chair") } }
+        }
+        File(out, "entries.txt").writeText(log.toString())
+    }
+
     /** Same pictures, same words as the unit tests and the website, this time on Android itself. */
     @Test fun sharedPicturesOnTheDevice() {
         val list = runCatching { inst.context.assets.open("testdata/expected.json").use { it.readBytes().decodeToString() } }.getOrNull() ?: return

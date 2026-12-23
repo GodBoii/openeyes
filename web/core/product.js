@@ -1,4 +1,5 @@
-// Name, amount and expiry date from package text, with an honest certainty.
+// Name and amount from package text. Dates are found too, but the app does not speak them: which date is the
+// expiry date is not known well enough yet. Read text says everything printed, with the words around it.
 const EXP = /(best\s*(before|by|if)|use\s*by|sell\s*by|exp(iry|ires|\.|:|\b)|bbe?\b|לשימוש\s*עד|להשתמש\s*(עד|לפני)|עדיף\s*(להשתמש|לצרוך)|תאריך\s*אחרון|לשיווק\s*עד|תוקף|בתוקף|תפוגה|פג\s)/i;
 const MFG = /(mfg|mfd|manufactured|produced|prod\.|packed|pkd|ייצור|יוצר|נארז|אריזה\s*:)/i;
 const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -60,13 +61,4 @@ export function parseProduct(lines, { dayFirst = true, today = new Date() } = {}
   return r;
 }
 
-export function phraseDate(L, e) {
-  const month = L.raw('months')[e.m - 1];
-  return e.d ? L.t('product.dayMonthYear', { day: e.d, month, year: e.y }) : L.t('product.monthYear', { month, year: e.y });
-}
-export function phraseExpiry(L, e) {
-  const s = [L.t(e.sure ? 'product.expiry' : 'product.expiryUnsure', { date: phraseDate(L, e) })]; if (e.sure && !s[0].endsWith('.')) s[0] += '.';
-  if (e.days < 0) s.push(L.t('product.expired')); else if (e.days === 0) s.push(L.t('product.today')); else if (e.days === 1) s.push(L.t('product.tomorrow')); else if (e.days <= 60) s.push(L.t('product.days', { n: e.days }));
-  return s.join(' ');
-}
 export const phraseAmount = (L, a) => L.t('product.weight', { text: +a.value === 1 ? L.raw('product.oneUnit.' + a.unit) : a.value + ' ' + L.raw('product.units.' + a.unit) }) + '.';

@@ -18,7 +18,8 @@ export const MONEY_SPEC = {
   quad({ w, h }) { const s = Math.max(w, h), x = (w - s) / 2, y = (h - s) / 2; return [x, y, x + s, y, x + s, y + s, x, y + s]; },
 };
 
-// Honesty thresholds, chosen on held-out data (tools/money/REPORT.md). Coins are always harder than notes.
+// Honesty thresholds. They were chosen on half of the pictures of the evaluation set, and pictures of the same
+// scenes are in both halves, so the numbers in tools/money/REPORT.md are not independent evidence for them.
 export const MONEY_LIMITS = {
   note: { detect: 0.2, think: 0.4, certain: 0.65 },
   coin: { detect: 0.3, think: 0.55, certain: 0.8 },
@@ -41,8 +42,10 @@ export function moneyLevel(kind, conf) {
  * outputs: {dets, probs}. dets: slots x [x0, y0, x1, y1, P(object), kind 0 note / 1 coin], coordinates 0..1
  * of the letterboxed input. probs: slots x 22. meta: {w, h} of the original frame.
  * Returns detections, best first. conf is P(object) and P(value) combined; `alt` is the runner-up value.
+ * With opts.vetoed, objects that the detector saw but the reader called "not money" come back too, marked
+ * `vetoed`: they are never named, but they mean that the note in view may not be alone.
  */
-export function decodeMoney(outputs, meta) {
+export function decodeMoney(outputs, meta, opts = {}) {
   const { dets, probs } = outputs, C = MONEY_SPEC.classes, w = (meta && meta.w) || 1, h = (meta && meta.h) || 1, side = Math.max(w, h);
   const found = [];
   for (let n = 0; n < MONEY_SPEC.slots; n++) {
@@ -54,14 +57,14 @@ export function decodeMoney(outputs, meta) {
       const q = probs[n * C + c];
       if (q > pb) { next = best; pn = pb; best = c; pb = q; } else if (q > pn) { next = c; pn = q; }
     }
-    if (probs[n * C + C - 1] > pb) continue; // the reader says: this is not money
+    const vetoed = probs[n * C + C - 1] > pb; if (vetoed && !opts.vetoed) continue; // the reader says: this is not money
     const map = (v, len) => Math.min(1, Math.max(0, ((v - 0.5) * side) / len + 0.5));
     const x0 = map(dets[o], w), y0 = map(dets[o + 1], h), x1 = map(dets[o + 2], w), y1 = map(dets[o + 3], h);
     if (x1 - x0 < 0.01 || y1 - y0 < 0.01) continue;
     const [currency, value] = MONEY_CLASSES[best], a = MONEY_CLASSES[next], k = Math.sqrt(p);
-    found.push({ currency, value, kind, conf: k * pb, seen: p, box: [x0, y0, x1 - x0, y1 - y0], alt: { currency: a[0], value: a[1], conf: k * pn } });
+    found.push({ currency, value, kind, conf: k * pb, seen: p, box: [x0, y0, x1 - x0, y1 - y0], alt: { currency: a[0], value: a[1], conf: k * pn }, ...(vetoed && { vetoed }) });
   }
-  found.sort((a, b) => b.seen - a.seen);
+  found.sort((a, b) => !!a.vetoed - !!b.vetoed || b.seen - a.seen); // a vetoed box never hides a note
   const keep = [];
   for (const d of found) {
     if (!keep.some((e) => { const [iou, inside] = overlap(d.box, e.box); return d.kind === e.kind ? iou > 0.45 || inside > 0.85 : iou > 0.6; })) keep.push(d);
@@ -101,4 +104,34 @@ export function mergeMoney(history, opts = {}) {
     }
   }
   return out.sort((a, b) => (a.kind === b.kind ? b.value - a.value : a.kind === 'note' ? -1 : 1));
+}
+
+/** Looks that must agree before a note is named. */
+export const LOOKS = 3;
+// Provisional framing limits, from geometry and not yet evaluated: 0.4 of the long side is a 15 cm note about 30 cm from
+// a phone camera. The dollar pictures in testdata pass only just (0.42).
+const SMALL = 0.4, EDGE = 0.01;
+
+/**
+ * The only money answer the app may give: one note, alone in the picture.
+ * history: decodeMoney(..., { vetoed: true }) of the last looks, oldest first. meta: {w, h} of the frame.
+ * Returns {state}: 'wait' | 'none' | 'coin' | 'many' | 'unknown' | 'cut' | 'small' | 'one' (with currency, value, sure).
+ * It can not notice a second note that the detector missed completely: 'one' never means "this is all".
+ */
+export function oneNote(history, meta) {
+  const looks = history.slice(-LOOKS), money = looks.map((f) => f.filter((d) => !d.vetoed)), notes = money.map((f) => f.filter((d) => d.kind === 'note'));
+  const withNote = notes.filter((f) => f.length).length, withMoney = money.filter((f) => f.length).length;
+  // One look with something beside the note is enough to refuse.
+  if (looks.some((f, i) => notes[i].length && f.some((d) => d !== notes[i][0] && !(d.vetoed && overlap(d.box, notes[i][0].box)[1] > 0.85)))) return { state: 'many' };
+  if (looks.length < LOOKS) return { state: 'wait' };
+  if (withMoney < 2) return { state: 'none' }; // a one-look ghost
+  if (!withNote) return { state: 'coin' };
+  const all = notes.flat(), a = all[all.length - 1];
+  if (withNote < LOOKS || all.some((d) => d.currency !== a.currency || d.value !== a.value)) return { state: 'unknown' };
+  // "Cut" and "small" are said about a note, so first there must be one: the same evidence that naming it would need.
+  if (moneyLevel('note', all.reduce((s, d) => s + d.conf, 0) / all.length) === 'unknown') return { state: 'unknown' };
+  const [x, y, w, h] = a.box;
+  if (x < EDGE || y < EDGE || x + w > 1 - EDGE || y + h > 1 - EDGE) return { state: 'cut' };
+  if (Math.max(w * meta.w, h * meta.h) < SMALL * Math.max(meta.w, meta.h)) return { state: 'small' };
+  return { state: 'one', currency: a.currency, value: a.value, sure: all.every((d) => d.level === 'certain') };
 }

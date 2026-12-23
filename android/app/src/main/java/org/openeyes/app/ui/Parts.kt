@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import org.openeyes.app.R
 
 @DrawableRes
-fun modeIcon(m: String) = when (m) { "scene" -> R.drawable.ic_eye; "text" -> R.drawable.ic_scan_text; "money" -> R.drawable.ic_banknote; "find" -> R.drawable.ic_search; "product" -> R.drawable.ic_package; "color" -> R.drawable.ic_palette; "light" -> R.drawable.ic_sun; else -> R.drawable.ic_smile }
+fun modeIcon(m: String) = when (m) { "scene" -> R.drawable.ic_eye; "text" -> R.drawable.ic_scan_text; "money" -> R.drawable.ic_banknote; "find" -> R.drawable.ic_search; "product" -> R.drawable.ic_package; "color" -> R.drawable.ic_palette; "light" -> R.drawable.ic_sun; else -> R.drawable.ic_users }
 
 /** Clear ring for keyboard, switch and D-pad users. */
 fun Modifier.focusRing(src: MutableInteractionSource, color: Color) = composed { val f by src.collectIsFocusedAsState(); if (f) border(4.dp, color, Round) else this }

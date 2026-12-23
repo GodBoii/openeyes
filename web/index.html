@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OpenEyes: point your phone, hear what is there</title>
-<meta name="description" content="Free eyes for blind and low-vision people. The phone camera describes people, doors, stairs, signs, letters and money aloud, in Hebrew and English. Everything stays on the device.">
+<meta name="description" content="A free, experimental aid for blind and low-vision people. The phone camera reads text aloud and names one banknote at a time, in Hebrew and English. Pictures stay on the device. It does not replace a cane, a guide dog or mobility training.">
 <meta name="theme-color" content="#0B1220">
 <meta property="og:title" content="OpenEyes: point your phone, hear what is there">
 <meta property="og:description" content="Free, open source and private. In Hebrew and English.">
@@ -27,15 +27,17 @@
   <section class="hero">
     <div class="say">
       <h1 data-l="h1">Point your phone. Hear what is there.</h1>
-      <p class="lead" data-l="lead">OpenEyes describes the world aloud for blind and low-vision people: people, doors, stairs, signs, letters and money. It works on the phone itself, in Hebrew and English, and it is free forever.</p>
+      <p class="lead" data-l="lead">OpenEyes reads letters, menus and signs aloud for blind and low-vision people, and names one banknote at a time. It can also describe people, doors, stairs and things around you, which is still experimental. It works on the phone itself, in Hebrew and English, and it is free.</p>
+      <p class="warn" data-l="care">OpenEyes makes mistakes. It does not replace a cane, a guide dog, or orientation and mobility training.</p>
       <div class="cta">
         <a class="btn" href="app/"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#eye"/></svg><span data-l="open">Open in the browser</span></a>
-        <a class="btn alt" id="apk" href="https://github.com/office212/openeyes/releases/latest/download/openeyes.apk"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><span data-l="apk">Download for Android</span></a>
+        <a class="btn alt" id="apk" aria-describedby="old" href="https://github.com/office212/openeyes/releases/latest/download/openeyes.apk"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><span data-l="apk">Download for Android</span></a>
       </div>
+      <p class="old" id="old" data-l="apkOld">The Android file is still version 0.9.0. It has more mistakes than this page describes: it adds up banknotes, names expiry dates, and gives distances in meters. Do not rely on any of those.</p>
     </div>
     <div class="scene">
       <img src="assets/demo/room.jpg" width="768" height="1024" data-la="roomAlt" alt="A room with a door on the left, an open doorway on the right and a red chair.">
-      <p class="bubble" data-l="bubble">Chair slightly to your right, about four meters.</p>
+      <p class="bubble" data-l="bubble">Chair slightly to your right, some distance away.</p>
     </div>
   </section>
 
@@ -57,18 +59,18 @@
 
   <section class="vow" aria-labelledby="ph">
     <h2 id="ph" data-l="privH">Your pictures never leave your phone.</h2>
-    <p data-l="privP">There is no account, no cloud and no tracking. The Android app does not even ask for internet permission, so it could not send a picture if it wanted to. The web version works offline after the first visit.</p>
+    <p data-l="privP">There is no account, no cloud and no tracking. The Android app does not even ask for internet permission, so it has no way to send a picture. The web version works offline once its download has finished. One exception is about words, not pictures: on Android the phone’s own voice speaks them, and if that voice works online, the words may reach its maker.</p>
   </section>
 
   <section class="care" aria-labelledby="sh">
     <h2 id="sh" data-l="safeH">What it cannot do</h2>
-    <p data-l="safeP">OpenEyes helps you get oriented, and it makes mistakes. It does not replace a cane, a guide dog, or care near roads. When it is not sure, it says “I think”.</p>
+    <p data-l="safeP">It misses things, and silence does not mean that the way is clear. It tries to say “I think” when it is not sure, but it can also be wrong without knowing it. It does not measure distance, add up money or check expiry dates. It does not replace a cane, a guide dog, or orientation and mobility training. Never rely on it near roads or stairs.</p>
   </section>
 
   <section class="get" aria-labelledby="gh">
     <h2 id="gh" data-l="getH">Get it</h2>
     <div class="ways">
-      <div><h3 data-l="andH">Android</h3><ol data-ll="andL"></ol><a class="btn" id="apk2" href="https://github.com/office212/openeyes/releases/latest/download/openeyes.apk"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><span data-l="apk">Download for Android</span></a></div>
+      <div><h3 data-l="andH">Android</h3><ol data-ll="andL"></ol><a class="btn" id="apk2" aria-describedby="old" href="https://github.com/office212/openeyes/releases/latest/download/openeyes.apk"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><span data-l="apk">Download for Android</span></a></div>
       <div><h3 data-l="iosH">iPhone, computer, anything else</h3><ol data-ll="iosL"></ol><a class="btn" href="app/"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#eye"/></svg><span data-l="open">Open in the browser</span></a></div>
     </div>
   </section>
@@ -84,6 +86,6 @@
     </ul>
   </section>
 </main>
-<footer><p data-l="foot">Free and open source, forever.</p><p><a href="https://github.com/office212/openeyes/blob/main/docs/CREDITS.md" data-l="credits">Photo and model credits</a></p></footer>
+<footer><p data-l="foot">Free and open source.</p><p><a href="https://github.com/office212/openeyes/blob/main/docs/CREDITS.md" data-l="credits">Photo and model credits</a></p></footer>
 <script type="module" src="landing.js"></script>
 </body></html>

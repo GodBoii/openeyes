@@ -191,8 +191,8 @@ export function phraseFact(L, f) {
   if (f.key === 'obstacle') return L.sentence([L.t('speech.obstacle')]);
   if (f.key === 'wall') return L.sentence([L.t('speech.wall'), dist]);
   if (f.key === 'stairs') {
-    const p = !f.sure ? 'unsureStairs' : f.dir === 'down' ? 'stairsDown' : f.dir === 'up' ? 'stairsUp' : 'stairs';
-    return L.sentence([L.t('speech.' + p, { where }), dist]);
+    // f.dir (up or down) is worked out but never spoken: it was not evaluated, and "up" for stairs that go down can hurt.
+    return L.sentence([L.t(f.sure ? 'speech.stairs' : 'speech.unsureStairs', { where }), dist]);
   }
   const thing = L.thing(f.key, f.n);
   if (f.key === 'sign' && f.text) return L.sentence([L.t('speech.signSays', { where, text: f.text })]);

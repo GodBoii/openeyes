@@ -31,13 +31,8 @@ export class Lang {
     if (n > 10) return this.t('speech.many', { things: x.many });
     return this.t('speech.count', { n: this.number(n, x.g), things: x.many });
   }
-  distance(m) {
-    const d = this.raw('distance');
-    if (m == null || !(m > 0)) return '';
-    if (m < 0.6) return d.reach;
-    if (m < 5.5) return d.about[Math.max(0, Math.round(m) - 1)];
-    return m < 12 ? d.far : d.veryFar;
-  }
+  /** Coarse words only: distance from one camera is a guess and is not calibrated on any phone. */
+  distance(m) { return m == null || !(m > 0) ? '' : this.t('distance.' + ['veryClose', 'close', 'some', 'far'][bucket(m)]); }
   where(x) { return this.raw('where.' + side(x)); }
   sentence(parts) {
     const s = parts.filter(Boolean).join(', ');
@@ -50,4 +45,4 @@ export function side(x) {
   return x < 0.22 ? 'left' : x < 0.4 ? 'slightLeft' : x <= 0.6 ? 'ahead' : x <= 0.78 ? 'slightRight' : 'right';
 }
 /** Round distance to the bucket that is actually spoken, so that jitter is not news. */
-export const bucket = (m) => (m == null ? -1 : m < 0.6 ? 0 : m < 5.5 ? Math.round(m) : m < 12 ? 6 : 7);
+export const bucket = (m) => (m == null ? -1 : m < 1 ? 0 : m < 2.5 ? 1 : m < 6 ? 2 : 3);

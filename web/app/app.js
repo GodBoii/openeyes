@@ -26,7 +26,7 @@ async function setLang(code) {
   $('ver').textContent = L.t('ui.version', { v: VERSION }); $('sLang').value = code; paint(); speaker.setLang(L.raw('speech_tag'));
 }
 function paint() {
-  $('modes').innerHTML = MODES.map((m) => `<button data-mode="${m}" aria-pressed="${m === mode}" aria-describedby="h-${m}">${icon(m === 'scene' ? 'eye' : m)}<span>${L.t('modes.' + m)}</span><span id="h-${m}" hidden>${L.t('modeHints.' + m)}</span></button>`).join('');
+  $('modes').innerHTML = MODES.map((m) => `<button data-mode="${m}" aria-pressed="${m === mode}" aria-describedby="h-${m}">${icon({ scene: 'eye', face: 'users' }[m] || m)}<span>${L.t('modes.' + m)}</span><span id="h-${m}" hidden>${L.t('modeHints.' + m)}</span></button>`).join('');
   $('modes').setAttribute('aria-label', L.t('ui.app')); $('thingList').innerHTML = FINDABLE.map((k) => `<button data-thing="${k}">${L.thing(k)[0].toUpperCase() + L.thing(k).slice(1)}</button>`).join('');
   const p = $('pause'); p.querySelector('span').textContent = L.t(paused ? 'ui.resume' : 'ui.pause'); p.querySelector('use').setAttribute('href', '../assets/icons.svg#' + (paused ? 'play' : 'pause'));
   $('sLarge').setAttribute('aria-checked', store.large); $('sVib').setAttribute('aria-checked', store.vibration); $('sTheme').value = store.theme; $('sRate').value = store.rate;
@@ -49,10 +49,14 @@ async function camera() {
 }
 function useImage(url) { return new Promise((res) => { const i = $('still'); i.onload = () => { eyes.source = i; i.hidden = false; $('cam').hidden = true; res(true); }; i.onerror = () => res(false); i.src = url; }); }
 
-function setMode(m, t, quiet) {
-  mode = m; target = t; feel.off(); speaker.stop(); clearBoxes(); if (paused) resume(true);
+/** The name of the mode and its warning, once per entry. Choosing what to find is still the same entry. */
+function enter() { say('modeStart.' + mode, null, { label: true }); if (mode === 'find' && !target) say('find.choose', null, { add: true }); }
+function setMode(m, t) {
+  if (m === mode && m !== 'find') { speaker.stop(); if (paused) resume(true); eyes.post({ type: 'again' }); return; } // pressed again: tell me now
+  const entering = m !== mode; mode = m; target = t; feel.off(); speaker.stop(); clearBoxes(); if (paused) resume(true);
+  if (entering) enter(); else if (!t) say('find.choose');
   if (m === 'find' && !t) { paint(); $('things').showModal(); return; }
-  if (!quiet) speaker.say(L.t('modes.' + m) + '.'); document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m)); eyes.post({ type: 'mode', mode: m, target: t });
+  document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m)); eyes.post({ type: 'mode', mode: m, target: t });
 }
 function pause() { paused = true; eyes.post({ type: 'pause' }); feel.off(); speaker.stop(); say('ui.paused'); paint(); $('pause').focus(); }
 function resume(q_) { paused = false; eyes.post({ type: 'resume' }); if (!q_) say('ui.ready'); paint(); }
@@ -60,8 +64,8 @@ function playTutorial() { tutorial = true; eyes.post({ type: 'pause' }); speaker
 
 async function begin(code) {
   speaker.unlock(); feel.audio(); started = performance.now(); await setLang(code); $('welcome').hidden = true; $('app').hidden = false; document.title = L.t('ui.app');
-  const cam = camera(); if (!ready) say('ui.loading'); $('last').focus({ preventScroll: true });
-  await cam; eyes.post({ type: 'start', lang: code, strings: strings[code], fallback: strings.en, mode, target, opts: { dayFirst: !(code === 'en' && /-US$/.test(navigator.language)) } });
+  const cam = camera(); enter(); if (!ready) say('ui.loading', null, { add: true }); $('last').focus({ preventScroll: true });
+  await cam; eyes.post({ type: 'start', lang: code, strings: strings[code], fallback: strings.en, mode, target, opts: { dayFirst: !(code === 'en' && /-US$/.test(navigator.language)) } }); if (mode === 'find' && !target) $('things').showModal();
   try { wake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed */ }
 }
 
@@ -89,7 +93,7 @@ function wire() {
   eyes.on('ready', () => { ready = true; }).on('progress', ({ p }) => { if (!L || p >= 100) return; const s = Math.floor(p / 25); if (!speaker.speaking && s !== said) { said = s; say('ui.loadingFirst', { p }); } else show(L.t('ui.loadingFirst', { p })); });
   eyes.on('all', () => { if (L && !store.seen) { store.seen = true; save(); speaker.say(L.t('ui.offline'), { add: true }); } });
   eyes.on('event', (e) => {
-    if (paused || tutorial) return;
+    if (paused || tutorial || (e.kind === 'say' && (e.mode !== mode || (mode === 'find' && !target)))) return; // a late answer of the last mode must not sound like an answer of this one
     if (e.kind === 'say') { if (first) { first = false; window.__openeyes._f = performance.now() - started; window.__openeyes.openMs = performance.now(); } speaker.say(e.text, e); if (!store.safety) { store.safety = true; safety(); } } else if (e.kind === 'boxes') boxes(e.boxes); else if (e.kind === 'haptic') feel.haptic(e.level, e.once); else if (e.kind === 'tone') { feel.duck = speaker.speaking; feel.tone(e.freq); }
   });
   eyes.on('tick', (t) => { const k = window.__openeyes.ticks; k.push(t); if (k.length > 200) k.shift(); }); eyes.on('error', ({ message }) => console.warn(message));
@@ -98,8 +102,8 @@ function wire() {
   $('modes').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); };
   $('last').onclick = () => { const t = speaker.last || L.t('ui.ready'); speaker.stop(); speaker.say(t); };
   $('pause').onclick = () => (paused ? resume() : pause()); $('gear').onclick = () => { speaker.stop(); eyes.post({ type: 'pause' }); $('settings').showModal(); };
-  document.querySelectorAll('dialog').forEach((d) => { d.querySelector('.close').onclick = () => d.close(); d.addEventListener('close', () => { if (d.id === 'things' && mode === 'find' && !target) { mode = 'scene'; setMode('scene'); } else if (!paused && !tutorial) eyes.post({ type: 'resume' }); }); });
-  $('thingList').onclick = (e) => { const b = e.target.closest('[data-thing]'); if (b) { target = b.dataset.thing; $('things').close(); setMode('find', b.dataset.thing, true); } };
+  document.querySelectorAll('dialog').forEach((d) => { d.querySelector('.close').onclick = () => d.close(); d.addEventListener('close', () => { if (d.id === 'things' && mode === 'find' && !target) setMode('scene'); else if (!paused && !tutorial) eyes.post({ type: 'resume' }); }); });
+  $('thingList').onclick = (e) => { const b = e.target.closest('[data-thing]'); if (b) { target = b.dataset.thing; $('things').close(); setMode('find', b.dataset.thing); } };
   $('tut').onclick = () => { playTutorial(); $('settings').close(); };
   $('sLang').onchange = async (e) => { await setLang(e.target.value); eyes.post({ type: 'start', lang: L.code, strings: strings[L.code], fallback: strings.en, mode, target }); eyes.post({ type: 'pause' }); speaker.say(L.raw('name')); };
   $('sTheme').onchange = (e) => { store.theme = e.target.value; save(); look(); }; $('sRate').onchange = (e) => { store.rate = +e.target.value; save(); look(); say('ui.ready'); };
@@ -112,7 +116,7 @@ function wire() {
   document.addEventListener('visibilitychange', async () => { if (!L) return; if (document.hidden) { eyes.post({ type: 'pause' }); feel.off(); speaker.stop(); } else if (!paused) { if (stream && stream.getVideoTracks()[0]?.readyState !== 'live') await camera(); eyes.post({ type: 'resume' }); try { wake = await navigator.wakeLock?.request('screen'); } catch { /* */ } } });
 }
 function run(c) {
-  if (!c) return say('voice.notUnderstood'); if (c.type === 'mode') return setMode(c.value); if (c.type === 'find') return setMode('find', c.value || undefined, true);
+  if (!c) return say('voice.notUnderstood'); if (c.type === 'mode') return setMode(c.value); if (c.type === 'find') return setMode('find', c.value || undefined);
   if (c.value === 'stop') pause(); else if (c.value === 'repeat') $('last').click(); else playTutorial();
 }
 /** Voice commands only where the browser can recognise speech on the device. */
@@ -125,7 +129,7 @@ async function listen() {
 
 look(); await shell(root);
 langs = await json('core/i18n/index.json'); $('langs').innerHTML = Object.entries(langs).map(([c, n]) => `<button lang="${c}" data-lang="${c}">${n}</button>`).join(''); $('sLang').innerHTML = Object.entries(langs).map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
-eyes = new Eyes({ preload: ['objects', 'seg'], then: ['depth', 'text_det', 'text_rec', 'money', 'faces', 'expression'] }); wire();
+eyes = new Eyes({ preload: ['objects', 'seg'], then: ['depth', 'text_det', 'text_rec', 'money', 'faces'] }); wire();
 if (q.get('mode')) mode = q.get('mode');
 $('langs').onclick = (e) => { const b = e.target.closest('[data-lang]'); if (b) begin(b.dataset.lang); };
 if (store.lang && langs[store.lang] && navigator.userActivation?.hasBeenActive !== undefined) {

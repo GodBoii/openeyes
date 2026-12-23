@@ -62,6 +62,6 @@ class CoreTest {
     @Test fun listsMatchTheSharedCore() {
         val j = Rig.text("core/labels.js").substringAfter("FINDABLE = [").substringBefore("]"); assertEquals(Regex("'(\\w+)'").findAll(j).map { it.groupValues[1] }.toList(), Assistant.THINGS)
         val m = Rig.text("core/engine.js").substringAfter("MODES = [").substringBefore("]"); assertEquals(Regex("'(\\w+)'").findAll(m).map { it.groupValues[1] }.toList(), Assistant.MODES)
-        val en = Strings(Rig.text("core/i18n/en.json")); for (l in Assistant.LANGUAGES) { val s = Strings(Rig.text("core/i18n/$l.json"), en); Assistant.MODES.forEach { assertTrue(s.t("modes.$it") != "modes.$it") }; Assistant.THINGS.forEach { assertTrue(s.thing(it).isNotBlank()) } }
+        val en = Strings(Rig.text("core/i18n/en.json")); for (l in Assistant.LANGUAGES) { val s = Strings(Rig.text("core/i18n/$l.json"), en); Assistant.MODES.forEach { assertTrue(s.t("modes.$it") != "modes.$it"); assertTrue(s.t("modeStart.$it") != "modeStart.$it") }; Assistant.THINGS.forEach { assertTrue(s.thing(it).isNotBlank()) } }
     }
 }
