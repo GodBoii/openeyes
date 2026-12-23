@@ -69,7 +69,11 @@ function boxes(list) {
   const c = $('over'), r = c.getBoundingClientRect(), d = devicePixelRatio || 1; c.width = r.width * d; c.height = r.height * d; const g = c.getContext('2d'), s = eyes.source; if (!s) return;
   const sw = s.videoWidth || s.naturalWidth, sh = s.videoHeight || s.naturalHeight, k = Math.max(c.width / sw, c.height / sh), ox = (c.width - sw * k) / 2, oy = (c.height - sh * k) / 2, css = getComputedStyle(document.documentElement), X = (x) => x * sw * k + ox, Y = (y) => y * sh * k + oy;
   g.lineWidth = 3 * d; g.strokeStyle = '#FFC24B'; g.font = `600 ${16 * d}px Rubik`; g.lineJoin = 'round';
+  // The screen shows only the middle of a wide picture: draw what is really in view, and not too much.
+  const seen = (b) => { if (b.quad) return true; const x0 = X(b.box[0]), x1 = X(b.box[2]), y0 = Y(b.box[1]), y1 = Y(b.box[3]); return Math.max(0, Math.min(c.width, x1) - Math.max(0, x0)) * Math.max(0, Math.min(c.height, y1) - Math.max(0, y0)) > 0.5 * (x1 - x0) * (y1 - y0); };
+  let left = 5;
   for (const b of list) {
+    if (!seen(b) || (b.label && left-- <= 0)) continue;
     g.setLineDash(b.sure ? [] : [8 * d, 8 * d]); g.beginPath(); if (b.quad) { for (let i = 0; i < 8; i += 2) g[i ? 'lineTo' : 'moveTo'](X(b.quad[i]), Y(b.quad[i + 1])); g.closePath(); } else g.roundRect(X(b.box[0]), Y(b.box[1]), (b.box[2] - b.box[0]) * sw * k, (b.box[3] - b.box[1]) * sh * k, 12 * d); g.stroke();
     if (b.label) { const w = g.measureText(b.label).width + 16 * d, x = Math.max(4, Math.min(c.width - w - 4, X(b.box[0]))), y = Math.max(4, Y(b.box[1])); g.fillStyle = '#FFC24B'; g.beginPath(); g.roundRect(x, y, w, 26 * d, 8 * d); g.fill(); g.fillStyle = '#1A1204'; g.textAlign = 'center'; g.fillText(b.label, x + w / 2, y + 19 * d); }
   }

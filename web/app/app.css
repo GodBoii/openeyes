@@ -39,3 +39,4 @@ dialog[open]{animation:in var(--t) var(--ease)}
 .switch[aria-checked=true] i{background:var(--accent);border-color:var(--accent)}.switch[aria-checked=true] i::after{inset-inline-start:30px;background:var(--on-accent)}
 .field select{min-height:48px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:4px 12px;max-width:60%}.field input{width:50%;min-height:44px;accent-color:var(--accent)}
 .langs button.alt{background:var(--surface);color:var(--text);border:2px solid var(--line);min-height:72px;font-size:1.3rem;font-weight:500}
+.small span{display:block}
