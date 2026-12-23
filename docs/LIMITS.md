@@ -7,7 +7,7 @@ OpenEyes helps you understand what is around you. **It does not replace a cane, 
 - **Doors are hard.** Many are announced with “I think”.
 - **Stairs up or down** is said only when the picture makes it clear. Often it says just “stairs”.
 - **Handwriting** is not supported. Curved, very faint or decorated print can be misread. When print is faint, OpenEyes tells you that words may be missing.
-- **Money** is a helper, not a check for fake notes. Worn, folded or half-covered money can be missed.
+- **Money** knows shekel and US dollar notes and coins, and is not a check for fake notes. Notes are the strong part; worn, folded or half-covered ones can be missed. Coins are weak, shekel coins most of all, so the app often says "I think" or nothing. Notes of other countries can be mistaken for shekels or dollars. [Measurements](../tools/money/REPORT.md).
 - **Expiry dates** are read from print. Dotted or embossed dates may not be found. For medicine and allergies, ask a person.
 - **White in shade looks gray** to a camera, so OpenEyes says “white or light gray”.
 - **Faces:** it tells that there is a face, where, and if there is a smile. It never says who it is, and has no way to know.

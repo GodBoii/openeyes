@@ -12,7 +12,7 @@ Everything here allows free use, also commercial, and redistribution. All of it 
 | Reading Hebrew and English | paddleocr-hebrew SVTRv2 (CTC branch) | same | Apache 2.0, same notice |
 | Finding faces | YuNet | [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) | [MIT](../web/licenses/yunet-LICENSE.txt) |
 | Smile or not | MobileFaceNet expression model | [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/facial_expression_recognition) | Apache 2.0 |
-| Banknotes and coins | trained by us | `tools/money` | MIT (this project) |
+| Banknotes and coins | trained by us, on MobileNetV4 weights from [timm](https://github.com/huggingface/pytorch-image-models) | `tools/money`, [data sources](../tools/money/SOURCES.md), [measurements](../tools/money/REPORT.md) | MIT (this project), backbone Apache 2.0 |
 
 We changed the published models: fixed input handling, merged post-processing, and stored weights in 8 or 16 bits. The scripts are in `tools/models`. The full Apache text is in [licenses/Apache-2.0.txt](../web/licenses/Apache-2.0.txt).
 
