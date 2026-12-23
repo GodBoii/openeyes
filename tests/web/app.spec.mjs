@@ -10,7 +10,7 @@ const pic = (f, mode, extra = '') => `?image=/openeyes/__test/${f}&mode=${mode}$
 const axe = async (page, name) => { const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze(); expect(r.violations.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]); };
 
 for (const lang of ['en', 'he']) test(`fresh start with the camera, one tap to the first description (${lang})`, async ({ page }) => {
-  const s = await open(page, { lang }); await axe(page, 'welcome'); await s.start(); log(`first description after tap, first visit incl. model start (${lang}): ${Math.round(await page.evaluate(() => window.__openeyes.firstMs))} ms`);
+  const s = await open(page, { lang }); await axe(page, 'welcome'); await s.start(); log(`first description after tap, first visit incl. model start (${lang}): ${Math.round(await page.evaluate(() => window.__openeyes.firstMs))} ms ${await page.evaluate(() => JSON.stringify(window.__openeyes.ticks.slice(-1)[0]))}`);
   expect(await page.getAttribute('html', 'dir')).toBe(lang === 'he' ? 'rtl' : 'ltr'); await axe(page, 'main');
   for (const b of await page.locator('#app button:visible').all()) { expect((await b.textContent()).trim().length).toBeGreaterThan(1); const r = await b.boundingBox(); expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(48); }
   await page.click('#gear'); await axe(page, 'settings'); await page.click('#sLarge'); await axe(page, 'settings large'); await page.selectOption('#sTheme', 'light'); await page.waitForTimeout(400); await axe(page, 'settings light'); await page.click('#settings .close'); await axe(page, 'main light large');
@@ -19,6 +19,11 @@ for (const lang of ['en', 'he']) test(`fresh start with the camera, one tap to t
   await page.click('#pause'); await page.click('#pause'); await page.click('#last'); expect(s.errors).toEqual([]); expect(s.foreign, 'nothing leaves the device').toEqual([]);
 });
 test('keyboard only', async ({ page }) => { const s = await open(page); await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await page.waitForFunction(() => window.__openeyes.firstMs > 0, null, { timeout: 120000 }); await page.keyboard.press('6'); expect(await page.getAttribute('[data-mode=color]', 'aria-pressed')).toBe('true'); expect(s.errors).toEqual([]); });
+test('second visit: speaks within three seconds of opening', async ({ page }) => {
+  const s = await open(page); await s.start(); await page.waitForFunction(() => window.__openeyes.ticks.slice(-1)[0]?.loads.expression, null, { timeout: 120000 }); const all = [];
+  for (let i = 0; i < 3; i++) { await page.reload(); await page.waitForFunction(() => document.querySelector('[data-lang=en]') && window.__openeyes); await page.click('[data-lang=en]'); await page.waitForFunction(() => window.__openeyes.openMs > 0, null, { timeout: 60000 }); all.push(Math.round(await page.evaluate(() => window.__openeyes.openMs))); }
+  log(`second visit, first words after opening the page: ${all.join(', ')} ms; ${await page.evaluate(() => JSON.stringify(window.__openeyes.ticks.slice(-1)[0]))}`); if (process.env.CI) expect(Math.min(...all)).toBeLessThan(3000);
+});
 test('works offline after the first visit, and starts quickly', async ({ page, context }) => {
   const s = await open(page, { lang: 'he', q: pic('letter-he.jpg', 'text') }); await s.start(); await page.waitForFunction(async () => { const m = Object.values(await (await fetch('../models/models.json')).json()), c = await caches.open('oe-models'); return (await c.keys()).length >= m.length; }, null, { timeout: 120000, polling: 500 });
   await page.evaluate(async () => (await caches.open('oe-shell-dev')).add('/openeyes/__test/letter-he.jpg')); // the camera's stand-in
@@ -26,5 +31,5 @@ test('works offline after the first visit, and starts quickly', async ({ page, c
   await page.goto('./'); await expect(page.locator('h1')).toBeVisible(); expect(s.errors).toEqual([]);
 });
 for (const [f, mode, lang, want] of [['letter-en.jpg', 'text', 'en', 'Riverside Library'], ['label-he.jpg', 'product', 'he', '14 במרץ 2027'], ['room.jpg', 'scene', 'en', 'air'], ['sign-exit-he.jpg', 'text', 'he', 'יציאת חירום']]) test(`browser says the right thing: ${f} ${lang}`, async ({ page }) => {
-  const s = await open(page, { lang, q: pic(f, mode) }); await s.start(); await page.waitForFunction((w) => window.__openeyes.speaker.log.some((x) => x.text.includes(w)), want, { timeout: 60000 }); const t = await page.evaluate(() => { const k = window.__openeyes.ticks.filter((x) => x.ms > 60).map((x) => x.ms).sort((a, b) => a - b); return k[k.length >> 1]; }); log(`${f} ${lang}: median look ${Math.round(t)} ms: ${(await said(page)).join(' ')}`); expect(s.errors).toEqual([]);
+  const s = await open(page, { lang, q: pic(f, mode) }); await s.start(); await page.waitForFunction((w) => window.__openeyes.speaker.log.some((x) => x.text.includes(w)), want, { timeout: 60000 }); const t = await page.evaluate(() => { const k = window.__openeyes.ticks.filter((x) => x.ms > 60).map((x) => x.ms).sort((a, b) => a - b); return k[k.length >> 1]; }); log(`${f} ${lang}: first words ${Math.round(await page.evaluate(() => window.__openeyes.firstMs))} ms after the tap, median look ${Math.round(t)} ms: ${(await said(page)).join(' ')}`); expect(s.errors).toEqual([]);
 });

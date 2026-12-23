@@ -5,7 +5,7 @@ into the graph, so web and Android share one trivial preprocessing step.
 
   python tools/models/export_scene.py SRC_DIR EFFICIENTVIT_REPO OUT_DIR
 
-SRC_DIR: effvit_b1.pt, dfine_s.onnx, depth.onnx, yunet.onnx, fer.onnx,
+SRC_DIR: effvit_b1.pt, doors.pt (from train_doors.py), dfine_s.onnx, depth.onnx, yunet.onnx, fer.onnx,
          heb_word-det_det.onnx, heb_*ctc.onnx   (see docs/MODELS.md for URLs)
 """
 import sys, os, torch, onnx, numpy as np
@@ -98,15 +98,21 @@ def seg():
     sd = torch.load(f'{src}/effvit_b1.pt', map_location='cpu', weights_only=True)
     net.load_state_dict(sd.get('state_dict', sd)); net.eval()
 
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from doors_head import Head
+    doors = Head(); doors.load_state_dict(torch.load(f'{src}/doors.pt', map_location='cpu', weights_only=True)); doors.eval()
+
     class W(torch.nn.Module):
-        def __init__(s): super().__init__(); s.n = net
+        def __init__(s): super().__init__(); s.n = net; s.d = doors
         def forward(s, x):
             x = (x - torch.tensor(IM).view(1, 3, 1, 1)) / torch.tensor(IS).view(1, 3, 1, 1)
-            p = s.n(x).softmax(1); c, l = p.max(1)
-            return l.to(torch.int32), c
+            f = s.n.backbone(x); p = s.n.head(dict(f))['segout'].softmax(1); c, l = p.max(1)
+            q, box = s.d(f['stage2'], f['stage3'], f['stage4']); q = q.sigmoid()
+            top = torch.nn.functional.max_pool2d(q, 3, 1, 1)  # keep only the peaks
+            return l.to(torch.int32), c, (q * (q >= top).float())[0], box[0]
     f = f'{out}/_seg.onnx'
     torch.onnx.export(W(), torch.zeros(1, 3, 448, 448), f, opset_version=17, input_names=['input'],
-                      output_names=['label', 'conf'], dynamo=False)
+                      output_names=['label', 'conf', 'heat', 'ltrb'], dynamo=False)
     save(onnx.load(f), 'seg.onnx'); os.remove(f)
 
 

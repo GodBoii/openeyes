@@ -9,7 +9,7 @@ ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, (na
 ort.env.logLevel = 'error';
 
 let manifest, engine, running = false, paused = true, pyr = null, ctxNow = {}, frameWait = null, busy = false;
-const ready = {}, sessions = {}, got = {}; const timing = {};
+const ready = {}, sessions = {}, got = {}; const timing = {}, loads = {}, early = {}; let later = [], spoke = false, looks = 0;
 const post = (m) => self.postMessage(m);
 
 async function bytes(name) {
@@ -25,8 +25,9 @@ function report() {
 }
 function model(name) {
   return sessions[name] ||= (async () => {
-    const b = await bytes(name), s = await ort.InferenceSession.create(b, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); ready[name] = true; return s;
-  })().catch((e) => { delete sessions[name]; throw e; });
+    if (!manifest[name]) throw new Error('no model ' + name);
+    const t = performance.now(), b = await (early[name] || bytes(name)), t2 = performance.now(), s = await ort.InferenceSession.create(b, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); delete early[name]; ready[name] = true; loads[name] = { fetch: Math.round(t2 - t), create: Math.round(performance.now() - t2) }; return s;
+  })().catch((e) => { delete sessions[name]; delete early[name]; throw e; });
 }
 const host = {
   has: (n) => !!ready[n],
@@ -36,7 +37,7 @@ const host = {
     return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.data]));
   },
   async pixels(quad, w, h) { return sample(pyr, quad, w, h, true); },
-  emit(e) { post({ ...e, type: 'event', kind: e.type }); },
+  emit(e) { if (e.type === 'say') spoke = true; post({ ...e, type: 'event', kind: e.type }); },
 };
 const grab = () => new Promise((res) => { frameWait = res; post({ type: 'need', full: ['text', 'product'].includes(engine.mode) }); });
 
@@ -47,19 +48,23 @@ async function loop() {
     try {
       const f = await grab(); if (!f) { await sleep(150); continue; }
       pyr = makePyramid({ data: new Uint8ClampedArray(f.buf), w: f.w, h: f.h }); ctxNow = { frame: { w: f.w, h: f.h }, speaking: f.speaking };
-      const t = performance.now(); wait = await engine.tick(performance.now(), ctxNow); post({ type: 'tick', ms: performance.now() - t, mode: engine.mode, timing });
+      const t = performance.now(); wait = await engine.tick(performance.now(), ctxNow); post({ type: 'tick', ms: performance.now() - t, mode: engine.mode, timing, loads });
+      // Opening a model blocks this thread. Speak first, then open the rest one by one between looks.
+      if (later.length && (spoke || ++looks > 3)) await more();
     } catch (e) { post({ type: 'error', message: String(e && e.message || e) }); wait = 1500; }
     await sleep(wait);
   }
   busy = false;
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const prefetch = async (names) => { for (const n of names) if (manifest[n]) await model(n); };
+const prefetch = async (names) => { for (const n of names) if (manifest[n] && !sessions[n]) (early[n] = bytes(n)).catch(() => {}); // download together, open one by one
+  for (const n of names) if (manifest[n]) await model(n); };
+async function more() { const n = later.shift(); if (manifest[n]) await model(n).catch((e) => post({ type: 'error', message: String(e) })); if (!later.length) post({ type: 'all' }); }
 
 self.onmessage = async ({ data: m }) => {
   if (m.type === 'init') {
     manifest = m.manifest; want = m.preload || NEEDS.scene.slice(0, 2); report();
-    try { await prefetch(want); post({ type: 'ready' }); await prefetch(m.then || []); post({ type: 'all' }); } catch (e) { post({ type: 'loadError', message: String(e) }); }
+    try { await prefetch(want); post({ type: 'ready' }); later = [...(m.then || [])]; while (later.length && !(running && !paused)) await more(); } catch (e) { post({ type: 'loadError', message: String(e) }); }
   } else if (m.type === 'start') {
     const L = new Lang(m.lang, m.strings, m.fallback); if (!engine) engine = new Engine(host, L, m.opts); else engine.setLang(L);
     if (m.mode) engine.setMode(m.mode, m.target); running = true; paused = false; loop();

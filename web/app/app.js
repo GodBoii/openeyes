@@ -16,6 +16,7 @@ function show(t) { const e = $('lastText'); e.textContent = t; e.classList.remov
 const say = (k, v, o) => speaker.say(L.t(k, v), o);
 
 function voiceMissing() {
+  if (first && performance.now() - started < 12000) { setTimeout(voiceMissing, 400); return; } // the first description comes first
   if (store.noVoiceTold === store.lang) return; store.noVoiceTold = store.lang; save(); speaker.say(L.t('ui.noVoice', { lang: L.raw('name') }), { add: true });
 }
 async function setLang(code) {
@@ -83,12 +84,13 @@ function boxes(list) {
 function safety() { let quiet = 0; const w = setInterval(() => { quiet = speaker.speaking || paused || tutorial ? 0 : quiet + 1; if (quiet > 3) { clearInterval(w); save(); speaker.say(L.t('ui.safety'), { add: true }); } }, 250); }
 
 function wire() {
-  eyes.speaking = () => speaker.speaking; let said = -1;
+  eyes.speaking = () => !first && speaker.speaking; // "getting ready" never holds back the first description
+  let said = -1;
   eyes.on('ready', () => { ready = true; }).on('progress', ({ p }) => { if (!L || p >= 100) return; const s = Math.floor(p / 25); if (!speaker.speaking && s !== said) { said = s; say('ui.loadingFirst', { p }); } else show(L.t('ui.loadingFirst', { p })); });
   eyes.on('all', () => { if (L && !store.seen) { store.seen = true; save(); speaker.say(L.t('ui.offline'), { add: true }); } });
   eyes.on('event', (e) => {
     if (paused || tutorial) return;
-    if (e.kind === 'say') { if (first) { first = false; window.__openeyes._f = performance.now() - started; } speaker.say(e.text, e); if (!store.safety) { store.safety = true; safety(); } } else if (e.kind === 'boxes') boxes(e.boxes); else if (e.kind === 'haptic') feel.haptic(e.level, e.once); else if (e.kind === 'tone') { feel.duck = speaker.speaking; feel.tone(e.freq); }
+    if (e.kind === 'say') { if (first) { first = false; window.__openeyes._f = performance.now() - started; window.__openeyes.openMs = performance.now(); } speaker.say(e.text, e); if (!store.safety) { store.safety = true; safety(); } } else if (e.kind === 'boxes') boxes(e.boxes); else if (e.kind === 'haptic') feel.haptic(e.level, e.once); else if (e.kind === 'tone') { feel.duck = speaker.speaking; feel.tone(e.freq); }
   });
   eyes.on('tick', (t) => { const k = window.__openeyes.ticks; k.push(t); if (k.length > 200) k.shift(); }); eyes.on('error', ({ message }) => console.warn(message));
   eyes.on('loadError', ({ message }) => { console.error(message); if (L) say('ui.error', null, { add: true }); });
