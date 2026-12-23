@@ -53,7 +53,7 @@ There is no face recognition here, and there never will be.
 
 **Android** (8 or newer): [download the app](https://github.com/office212/openeyes/releases/latest/download/openeyes.apk), open the file, and allow the installation if Android asks. Everything is inside. Nothing more is downloaded.
 
-**iPhone, computer, anything else:** open [**office212.github.io/openeyes/app**](https://office212.github.io/openeyes/app/). The first visit downloads about SIZE_MB MB, after that it works offline. To keep it on the home screen, choose **Share → Add to Home Screen**.
+**iPhone, computer, anything else:** open [**office212.github.io/openeyes/app**](https://office212.github.io/openeyes/app/). The first visit downloads about 90 MB, after that it works offline. To keep it on the home screen, choose **Share → Add to Home Screen**.
 
 Then choose a language, allow the camera, and listen. That is all.
 
