@@ -1,0 +1,17 @@
+// Renders the synthetic half of the test set (letters, menu, labels) with Chromium.
+import { createRequire } from 'node:module'; import { mkdirSync } from 'node:fs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const out = process.argv[2]; mkdirSync(out, { recursive: true });
+const F = '<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&family=Frank+Ruhl+Libre:wght@400;700&family=David+Libre:wght@400;700&family=Lora:wght@400;700&family=Oswald:wght@500;700&display=block">';
+const page = (dir, css, body) => `<html dir=${dir}>${F}<style>*{margin:0;box-sizing:border-box}body{background:#fdfcf8;color:#1b1b1b;${css}}</style><body>${body}`;
+const P = {
+  'letter-he': [900, 1200, page('rtl', 'padding:90px 80px;font:27px/1.75 "Frank Ruhl Libre"', `<h1 style="font-size:40px;margin-bottom:26px">עיריית חיפה, מחלקת הרווחה</h1><p>שלום רב,</p><p>אנו שמחים להודיע כי בקשתך אושרה.</p><p>הפגישה נקבעה ליום שלישי בשעה 10:30.</p><p>יש להביא תעודת זהות ואישור תושבות.</p><p>הכניסה מרחוב הנביאים 24, קומה 2.</p><br><p>לשאלות ניתן להתקשר לטלפון 04-8356789.</p><br><p>בברכה,</p><p>רונית לוי, מנהלת המחלקה</p>`)],
+  'letter-en': [900, 1200, page('ltr', 'padding:90px 80px;font:27px/1.7 Lora', `<h1 style="font-size:40px;margin-bottom:26px">Riverside Library</h1><p>Dear reader,</p><p>The book you asked for has arrived.</p><p>Please collect it before Friday at 5 pm.</p><p>The front desk is on the ground floor,</p><p>next to the main entrance.</p><br><p>If you cannot come, call us at 555 0142</p><p>and we will keep it for another week.</p><br><p>Kind regards,</p><p>Dana Miller, Librarian</p>`)],
+  'menu-he': [900, 1100, page('rtl', 'padding:70px;font:32px/2 Heebo', `<h1 style="text-align:center;font-size:52px">תפריט צהריים</h1>` + [['מרק עדשים', 28], ['סלט ירקות', 34], ['שניצל עם אורז', 58], ['דג ברוטב', 64], ['לימונדה', 14]].map(([a, b]) => `<div style="display:flex;justify-content:space-between"><span>${a}</span><span>${b} ₪</span></div>`).join(''))],
+  'label-he': [900, 900, page('rtl', 'padding:60px;background:#e9f3ff;font:30px/1.6 Heebo', `<h1 style="font-size:104px;font-weight:900;color:#0b3f8f">חלב טרי</h1><h2 style="font-size:44px">3% שומן</h2><br><p style="font-size:42px">תכולה: 1 ליטר</p><p>יש לשמור בקירור</p><br><div style="border:3px solid #222;padding:18px 26px;font-size:46px;background:#fff">לשימוש עד: 14.03.2027</div>`)],
+  'label-en': [900, 900, page('ltr', 'padding:60px;background:#fff1dc;font:30px/1.6 Lora', `<h1 style="font-size:100px;line-height:1.1;color:#7a2e0b;font-weight:700">Oat Crackers</h1><h2 style="font-size:42px">with sea salt</h2><br><p style="font-size:42px">Net weight 250 g</p><p>Keep in a cool dry place</p><br><div style="border:3px solid #222;padding:18px 26px;font:500 48px Oswald;background:#fff">BEST BEFORE 22 AUG 2027</div>`)],
+  'sign-he': [1000, 560, page('rtl', 'background:#0a7a43;color:#fff;display:grid;place-items:center;font:900 150px/1.1 Heebo;text-align:center', `<div>יציאת חירום<div style="font-size:84px;font-weight:700" dir=ltr>EMERGENCY EXIT</div></div>`)],
+};
+const b = await chromium.launch(); const c = await b.newContext({ deviceScaleFactor: 1.6 });
+await Promise.all(Object.entries(P).map(async ([n, [w, h, html]]) => { const p = await c.newPage(); await p.setViewportSize({ width: w, height: h }); await p.setContent(html, { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${out}/${n}.png` }); }));
+await b.close();
